@@ -29,7 +29,7 @@ window.LOJA = {
   hero: {
     imagem: "img/hero.svg",
     titulo: "A sua beleza começa *aqui*", // *palavra* fica em itálico de destaque
-    subtitulo: "Marque online em segundos e receba a confirmação no WhatsApp."
+    subtitulo: "Marque online em segundos e receba a confirmação por email."
   },
   noticiaInicial: "Bem-vindo ao Studio Aurora! Consulte os nossos serviços e faça já a sua marcação online.",
 

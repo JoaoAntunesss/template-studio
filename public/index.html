@@ -605,7 +605,7 @@ footer a{text-decoration:none}
       const media = Math.round(prop.reduce((t, r) => t + (r.nota || 0), 0) / prop.length * 10) / 10;
       $('avaliacoes').style.display = 'block'; $('li-aval').style.display = '';
       $('rev-sum').style.display = 'flex';
-      $('rev-sum').innerHTML = `<b>${String(media).replace('.', ',')}</b><div><span class="stars">${estrelasTxt(Math.round(media))}</span><small>${prop.length} ${prop.length === 1 ? 'avaliação' : 'avaliações'} de clientes que marcaram pelo site</small></div>`;
+      $('rev-sum').innerHTML = `<b>${String(media).replace('.', ',')}</b><div><span class="stars">${estrelasTxt(Math.round(media))}</span><small>${prop.length} ${prop.length === 1 ? 'avaliação' : 'avaliações'} de clientes que marcaram pelo site${A.DEMO ? " (exemplos fictícios)" : ""}</small></div>`;
       const mostrar = revsAbertas ? prop : prop.slice(0, 6);
       $('revs').innerHTML = mostrar.map(r => `<figure class="rev"><div class="meta"><span class="stars" aria-label="${r.nota} em 5 estrelas">${estrelasTxt(r.nota)}</span><span>${haQuanto(r.data)}</span></div>
         <p>“${esc(r.texto)}”</p>${r.resposta && r.resposta.texto ? `<div class="resp"><b>Resposta de ${esc(L.nomeCurto || L.nome)}</b>${esc(r.resposta.texto)}</div>` : ''}

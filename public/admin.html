@@ -330,6 +330,26 @@
                 <button class="btn-add" style="margin-top:5px; background:#d9534f;" id="btn-bloquear">Bloquear na Agenda</button>
             </div>
 
+            <div class="admin-card so-dona" id="card-avaliacoes" style="grid-column:1 / -1; border:1px solid #E8B400;">
+                <div class="linha-titulo"><h3 style="color:#9a7500;">Avaliações das clientes</h3><span id="aval-resumo" style="font-size:.85rem;color:#666"></span></div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:12px;">Depois da visita, envie o pedido de avaliação por WhatsApp. A cliente avalia no site e a avaliação só aparece depois de a aprovar aqui.</p>
+                <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+                    <div class="sub-box"><h4>1. Pedir avaliação</h4><p style="font-size:.8rem;color:#777;margin:0 0 8px">Visitas dos últimos 14 dias.</p><div id="aval-pedir" style="max-height:300px;overflow-y:auto"></div></div>
+                    <div class="sub-box"><h4>2. Por aprovar</h4><div id="aval-pendentes" style="max-height:300px;overflow-y:auto"></div></div>
+                    <div class="sub-box"><h4>3. Publicadas</h4><div id="aval-publicadas" style="max-height:300px;overflow-y:auto"></div></div>
+                </div>
+            </div>
+
+            <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
+                <h3 style="color:var(--accent-dark);">Link de marcações para o Instagram</h3>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">Ponha este link na bio do Instagram (Editar perfil, Links). Quem toca nele vai direto para as marcações, como o link do WhatsApp vai direto para as mensagens.</p>
+                <input type="text" id="link-bio" readonly style="font-family:monospace;font-size:.85rem">
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-add" style="margin-top:0;" id="btn-copiar-bio">Copiar link</button>
+                    <a class="btn-add" style="margin-top:0; background:#999; text-align:center; text-decoration:none;" id="btn-abrir-bio" target="_blank" rel="noopener">Experimentar</a>
+                </div>
+            </div>
+
             <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
                 <h3 style="color:var(--accent-dark);"> App e QR para o balcão</h3>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">Imprima um cartaz com o código QR. Quem o lê abre o site e vê logo como instalar a app no telemóvel.</p>
@@ -417,6 +437,7 @@
     const chavePreco = n => encodeURIComponent(n).replace(/\./g, '%2E');
 
     // ---------- Estado ----------
+    let avalPub = {}, avalPend = {};
     let precosDB = {}, reservasDB = [], bloqueiosDB = [], bloqueiosMapa = {}, campanha = { texto: '', desconto: 0, servicoAlvo: 'Todos' };
     let gMensal = null, gSemanal = null, listaAInserir = [];
     let clientesRaw = [], reservasRaw = [], clientesProc = [], reservasProc = [];
@@ -490,7 +511,7 @@
         qRes.on('value', s => {
             const v = s.val() || {}; reservasDB = Object.keys(v).map(id => ({ id, ...v[id] }));
             reservasDB.sort((a, b) => ((a.dataExata || '') + a.hora).localeCompare((b.dataExata || '') + b.hora));
-            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa();
+            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa(); renderAvaliacoes();
         });
         if (TEAM && PAPEL.admin) {
             db.ref('staff').on('value', s => { staffDB = s.val() || {}; renderEquipa(); });
@@ -509,6 +530,10 @@
             $('admin-campanha-servico').value = campanha.servicoAlvo || 'Todos';
         });
         db.ref('config/noticiasBarra').on('value', s => { $('admin-noticias-texto').value = s.val() || ''; });
+        if (PAPEL.admin) {
+            db.ref('avaliacoes').on('value', s => { avalPub = s.val() || {}; renderAvaliacoes(); });
+            db.ref('avaliacoesPendentes').on('value', s => { avalPend = s.val() || {}; renderAvaliacoes(); });
+        }
     }
 
     function preencherSelects() {
@@ -644,6 +669,51 @@
 
     // ---------- Agenda do painel ----------
     document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { semanaAdmin.setDate(semanaAdmin.getDate() + 7 * b.dataset.sem); renderAgenda(); });
+    // ---------- Avaliações ----------
+    const siteBase = () => location.href.replace(/[^/]*([?#].*)?$/, '');
+    const est = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+    function linkAvaliar(r) { return `${siteBase()}?avaliar=${encodeURIComponent(r.id)}&s=${encodeURIComponent(r.servicoNome || '')}&n=${encodeURIComponent((r.clienteNome || '').split(' ')[0])}`; }
+    function renderAvaliacoes() {
+        if (!$('aval-pedir')) return;
+        const hoje = A.iso(new Date()), lim = A.iso(new Date(Date.now() - 14 * 864e5));
+        const feitas = new Set([...Object.keys(avalPub), ...Object.keys(avalPend)]);
+        const pedir = reservasDB.filter(r => r.status === 'ativo' && r.dataExata <= hoje && r.dataExata >= lim && !feitas.has(r.id) && r.clienteTelemovel && A.telValido(r.clienteTelemovel)).reverse();
+        $('aval-pedir').innerHTML = pedir.length ? pedir.map(r => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:.85rem">
+            <span><b>${esc(r.clienteNome)}</b><br><small style="color:#777">${esc(r.servicoNome)} · ${esc(r.diaTextoVisual || A.visual(r.dataExata))}${r.avaliacaoPedida ? ' · pedido enviado' : ''}</small></span>
+            <button class="btn-small" style="background:${r.avaliacaoPedida ? '#999' : '#25D366'};white-space:nowrap" data-pedir-aval="${esc(r.id)}">${r.avaliacaoPedida ? 'Reenviar' : 'Pedir'}</button></div>`).join('') : '<p style="color:#999;font-size:.85rem">Sem visitas por avaliar.</p>';
+        const pend = Object.keys(avalPend).map(id => ({ id, ...avalPend[id] })).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+        $('aval-pendentes').innerHTML = pend.length ? pend.map(a => `<div style="padding:10px 0;border-bottom:1px solid #eee;font-size:.85rem">
+            <span style="color:#E8B400">${est(a.nota)}</span> <b>${esc(a.nome)}</b> <small style="color:#777">${esc(a.servico || '')}</small><p style="margin:6px 0">${esc(a.texto)}</p>
+            <button class="btn-small" style="background:#28a745" data-aprovar="${esc(a.id)}">Aprovar</button> <button class="btn-small" style="background:#d9534f" data-apagar-aval="${esc(a.id)}">Apagar</button></div>`).join('') : '<p style="color:#999;font-size:.85rem">Nada por aprovar.</p>';
+        const pub = Object.keys(avalPub).map(id => ({ id, ...avalPub[id] })).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+        $('aval-publicadas').innerHTML = pub.length ? pub.map(a => `<div style="padding:10px 0;border-bottom:1px solid #eee;font-size:.85rem">
+            <span style="color:#E8B400">${est(a.nota)}</span> <b>${esc(a.nome)}</b><p style="margin:6px 0">${esc(a.texto)}</p>
+            <textarea rows="2" maxlength="400" placeholder="Responder (aparece no site)" data-resp-txt="${esc(a.id)}" style="width:100%;font:inherit;font-size:.82rem">${esc((a.resposta && a.resposta.texto) || '')}</textarea>
+            <button class="btn-small" data-responder="${esc(a.id)}">Guardar resposta</button> <button class="btn-small" style="background:#999" data-ocultar="${esc(a.id)}">Retirar do site</button></div>`).join('') : '<p style="color:#999;font-size:.85rem">Ainda sem avaliações publicadas.</p>';
+        const n = pub.length, media = n ? (pub.reduce((t, a) => t + (a.nota || 0), 0) / n).toFixed(1).replace('.', ',') : null;
+        $('aval-resumo').textContent = n ? `${media} ★ em ${n} ${n === 1 ? 'avaliação' : 'avaliações'}` : '';
+    }
+    $('card-avaliacoes').addEventListener('click', e => {
+        const d = e.target.dataset;
+        if (d.pedirAval) {
+            const r = reservasDB.find(x => x.id === d.pedirAval); if (!r) return;
+            const msg = `Olá ${(r.clienteNome || '').split(' ')[0]}! Obrigada pela visita à ${L.nome}. Se tiver um minuto, deixe a sua opinião sobre ${r.servicoNome}, ajuda imenso: ${linkAvaliar(r)}`;
+            window.open(`https://wa.me/${A.telInt(r.clienteTelemovel)}?text=${encodeURIComponent(msg)}`, '_blank');
+            A.db.ref(`reservas/${r.id}/avaliacaoPedida`).set(true);
+        } else if (d.aprovar) {
+            const a = avalPend[d.aprovar]; if (!a) return;
+            const u = {}; u['avaliacoes/' + d.aprovar] = a; u['avaliacoesPendentes/' + d.aprovar] = null; A.db.ref().update(u);
+        } else if (d.apagarAval && confirm('Apagar esta avaliação? Não aparece no site.')) A.db.ref('avaliacoesPendentes/' + d.apagarAval).remove();
+        else if (d.responder) {
+            const t = document.querySelector(`[data-resp-txt="${CSS.escape(d.responder)}"]`).value.trim();
+            A.db.ref(`avaliacoes/${d.responder}/resposta`).set(t ? { texto: t, data: new Date().toISOString() } : null).then(() => alert(t ? 'Resposta publicada no site.' : 'Resposta retirada.'));
+        } else if (d.ocultar && confirm('Retirar esta avaliação do site?')) A.db.ref('avaliacoes/' + d.ocultar).remove();
+    });
+    // ---------- Link para a bio do Instagram ----------
+    $('link-bio').value = siteBase() + 'marcar/';
+    $('btn-abrir-bio').href = siteBase() + 'marcar/';
+    $('btn-copiar-bio').onclick = () => { const i = $('link-bio'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => { $('btn-copiar-bio').textContent = 'Copiado!'; setTimeout(() => $('btn-copiar-bio').textContent = 'Copiar link', 1800); }).catch(() => document.execCommand('copy')); };
+
     function renderAgenda() {
         $('admin-mes-ano-texto').textContent = `${A.MESES[semanaAdmin.getMonth()]} ${semanaAdmin.getFullYear()}`;
         const dias = [...Array(7)].map((_, i) => { const d = new Date(semanaAdmin); d.setDate(d.getDate() + i); return d; });

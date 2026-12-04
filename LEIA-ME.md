@@ -85,3 +85,9 @@ Para experimentar em modo demonstração, use `exemplos/loja-equipa.js` como `lo
 
 ## Suporte do cliente
 Ao entregar um site, preenche `suporteUrl` em `public/loja.js` com `https://joaoantunesss.github.io/aw/#suporte?site=NOME-DO-SITE`. No painel aparece "Precisa de ajuda? Pedir suporte" e o pedido chega ao teu painel de Gestão. O mesmo nome tem de estar no campo "Nome do site" da ficha do cliente.
+
+## Avaliações, mapa e link para o Instagram
+
+- **Avaliações próprias:** no painel, em "Avaliações das clientes", a dona carrega em "Pedir" numa visita recente e envia por WhatsApp um link `?avaliar=<marcação>`. A cliente dá as estrelas e escreve no site; a avaliação fica em `avaliacoesPendentes` e só aparece no site depois de aprovada (passa para `avaliacoes`). A dona pode responder e a resposta aparece por baixo. Só quem tem uma marcação pode avaliar, uma vez por marcação (regras em `database.rules.json`: publicar as regras de novo com `firebase deploy --only database` nas lojas que já existem).
+- **Mapa:** em "Onde estamos" há um mapa do Google que só carrega quando a pessoa toca em "Ver mapa", e o botão "Como chegar". Usa a morada de `loja.js`; para afinar o pin, preencher `mapaPesquisa` (por exemplo o nome do salão e a cidade).
+- **Link para a bio do Instagram:** `https://<site>/marcar/` abre o site já nas marcações. Com `?s=<nome do serviço>` escolhe logo o serviço. O painel mostra o link pronto a copiar.

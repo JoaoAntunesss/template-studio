@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://api.emailjs.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://api.emailjs.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marcações online</title>
@@ -235,7 +235,23 @@ section{padding:110px 0}
 /* ---------- Avaliações ---------- */
 #avaliacoes{background:color-mix(in srgb,var(--accent-color) 9%,var(--paper))}
 .revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.rev{background:var(--card);border-radius:var(--r-md);padding:28px;box-shadow:var(--shadow)}
+.rev{background:var(--card);border-radius:var(--r-md);padding:28px;box-shadow:var(--shadow);margin:0;display:flex;flex-direction:column}
+.rev .meta{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.82rem;color:var(--muted)}
+.rev .who{margin-top:auto;display:flex;align-items:center;gap:10px}.rev .av{width:34px;height:34px;border-radius:50%;background:var(--accent-color);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+.rev .who b{color:var(--ink);font-weight:700}.rev .who small{display:block;color:var(--muted);font-size:.8rem}
+.rev .resp{margin:0 0 16px;padding:12px 14px;border-left:3px solid var(--accent-color);background:color-mix(in srgb,var(--accent-color) 7%,transparent);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:.9rem}
+.rev .resp b{display:block;font-size:.78rem;color:var(--muted);margin-bottom:3px;font-weight:600}
+.rev-sum{display:flex;align-items:center;gap:14px;margin-bottom:22px}.rev-sum b{font-family:var(--font-title);font-size:2.6rem;line-height:1}.rev-sum small{display:block;color:var(--muted);font-size:.88rem}
+.revs-mais{margin-top:20px;text-align:center}
+.estrelas{display:flex;gap:4px;flex-direction:row-reverse;justify-content:flex-end}.estrelas input{position:absolute;opacity:0;pointer-events:none}
+.field .estrelas label{margin:0;font-weight:400;font-size:2.4rem;line-height:1;cursor:pointer;color:var(--line);transition:color .15s}
+.field .estrelas label:hover,.field .estrelas label:hover~label,.field .estrelas input:checked~label{color:#E8B400}.estrelas input:focus-visible+label{outline:2px solid var(--accent-color);border-radius:4px}
+.field textarea{width:100%;padding:14px 16px;border-radius:var(--r-sm);border:1.5px solid var(--line);font:inherit;background:var(--paper);color:var(--ink);resize:vertical;min-height:110px}
+.c-map{margin-top:18px;border-radius:var(--r-lg);overflow:hidden;position:relative;min-height:300px;background:color-mix(in srgb,var(--accent-color) 10%,var(--paper));display:grid;place-items:center;text-align:center}
+.c-map .grid{position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px);background-size:44px 44px}
+.c-map .in{position:relative;padding:28px}.c-map .pin{width:46px;height:46px;margin:0 auto 10px;color:var(--accent-color)}
+.c-map p{margin:0 0 16px;font-weight:600}.c-map .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.c-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rev p{font-family:var(--font-title);font-size:1.25rem;line-height:1.45;margin:14px 0 18px}
 .rev b{font-size:.92rem;color:var(--muted);font-weight:400}
 
@@ -409,7 +425,9 @@ footer a{text-decoration:none}
 <section id="avaliacoes" style="display:none">
   <div class="wrap">
     <div class="sec-head reveal"><div><h2>O que dizem as clientes</h2></div><a class="btn btn-soft" id="aval-link" target="_blank" rel="noopener">Ver no Google</a></div>
+    <div class="rev-sum reveal" id="rev-sum" style="display:none"></div>
     <div class="revs reveal" id="revs"></div>
+    <div class="revs-mais" id="revs-mais" style="display:none"><button class="btn btn-soft" id="btn-revs-mais">Ver todas as avaliações</button></div>
   </div>
 </section>
 
@@ -424,6 +442,12 @@ footer a{text-decoration:none}
       </div>
       <div class="c-photo" id="foto-loja"><div class="socials" id="redes"></div></div>
     </div>
+    <div class="c-map reveal" id="c-map"><div class="grid"></div><div class="in">
+      <svg class="pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <p id="map-morada"></p>
+      <div class="row"><button class="btn btn-main" id="btn-ver-mapa">Ver mapa</button><a class="btn btn-soft" id="btn-como-chegar" target="_blank" rel="noopener">Como chegar</a></div>
+      <small style="display:block;margin-top:12px;color:var(--muted);font-size:.78rem">O mapa é do Google e só carrega quando tocar em "Ver mapa".</small>
+    </div></div>
   </div>
 </section>
 
@@ -471,6 +495,32 @@ footer a{text-decoration:none}
     <p id="successInfo" style="color:var(--muted);margin:8px 0 18px"></p>
     <a id="btnGoogleCalendar" class="btn btn-main" href="#" target="_blank" rel="noopener" style="width:100%">Adicionar ao calendário</a>
     <button class="btn btn-soft" data-fechar="successModal" style="width:100%;margin-top:10px">Fechar</button>
+  </div>
+</div>
+<div class="sheet" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="rv-t">
+  <div class="sheet-in">
+    <button class="close" data-fechar="reviewModal" aria-label="Fechar">×</button>
+    <div id="rv-form">
+      <h3 id="rv-t">Como correu?</h3>
+      <p style="color:var(--muted);margin:0 0 16px" id="rv-sub">A sua opinião ajuda outras clientes a escolher.</p>
+      <div class="field"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Classificação</span>
+        <div class="estrelas" role="radiogroup" aria-label="Classificação de 1 a 5 estrelas">
+          <input type="radio" name="rv-n" id="rv5" value="5"><label for="rv5" title="5 estrelas">★</label>
+          <input type="radio" name="rv-n" id="rv4" value="4"><label for="rv4" title="4 estrelas">★</label>
+          <input type="radio" name="rv-n" id="rv3" value="3"><label for="rv3" title="3 estrelas">★</label>
+          <input type="radio" name="rv-n" id="rv2" value="2"><label for="rv2" title="2 estrelas">★</label>
+          <input type="radio" name="rv-n" id="rv1" value="1"><label for="rv1" title="1 estrela">★</label>
+        </div></div>
+      <div class="field"><label for="rv-nome">Nome</label><input id="rv-nome" maxlength="60" autocomplete="name" placeholder="Como quer aparecer, por exemplo Ana R."></div>
+      <div class="field"><label for="rv-texto">A sua opinião</label><textarea id="rv-texto" maxlength="600" placeholder="O que gostou mais?"></textarea></div>
+      <p class="err" id="rv-err" role="alert"></p>
+      <div class="row"><button class="btn btn-soft" data-fechar="reviewModal">Agora não</button><button class="btn btn-main" id="btn-rv-enviar">Enviar avaliação</button></div>
+    </div>
+    <div id="rv-ok" style="display:none;text-align:center">
+      <svg class="ok-ic" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40"/><path d="M27 44l11 11 22-23"/></svg>
+      <h3>Obrigada!</h3><p style="color:var(--muted);margin:8px 0 18px">A sua avaliação aparece no site depois de ser revista.</p>
+      <button class="btn btn-soft" data-fechar="reviewModal" style="width:100%">Fechar</button>
+    </div>
   </div>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -538,17 +588,53 @@ footer a{text-decoration:none}
   $('mosaic').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { showLb(+b.dataset.g); lb.classList.add('on'); lb.querySelector('.x').focus(); } };
   lb.onclick = e => { const b = e.target.closest('[data-lb]'); if (e.target === lb || (b && b.dataset.lb === '0')) lb.classList.remove('on'); else if (b) showLb(gi + +b.dataset.lb); };
 
-  // Avaliações (só se existirem)
+  // Avaliações: as das clientes (escritas no site e aprovadas no painel) e, se não houver, as do Google em loja.js
   const AV = L.avaliacoes || {};
-  if (AV.nota) {
-    const n = $('nota'); n.style.display = 'block'; if (AV.link) n.href = AV.link;
-    n.innerHTML = `<b>${String(AV.nota).replace('.', ',')}</b> <span class="stars">★★★★★</span><small>${AV.total ? AV.total + ' avaliações no Google' : 'no Google'}${A.DEMO ? ' (exemplo)' : ''}</small>`;
+  const estrelasTxt = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+  const haQuanto = iso => { const d = Math.max(0, Math.round((Date.now() - new Date(iso)) / 864e5)); return d < 1 ? 'Hoje' : d < 2 ? 'Ontem' : d < 30 ? `Há ${d} dias` : d < 60 ? 'Há 1 mês' : d < 365 ? `Há ${Math.floor(d / 30)} meses` : d < 730 ? 'Há 1 ano' : `Há ${Math.floor(d / 365)} anos`; };
+  const nomeCurto = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0]; };
+  let revsAbertas = false, revsProprias = [];
+  function notaHero(media, total, google) {
+    const n = $('nota'); n.style.display = 'block';
+    if (google) { if (AV.link) n.href = AV.link; } else { n.href = '#avaliacoes'; n.removeAttribute('target'); }
+    n.innerHTML = `<b>${String(media).replace('.', ',')}</b> <span class="stars">★★★★★</span><small>${google ? (total ? total + ' avaliações no Google' : 'no Google') : total + ' avaliações de clientes'}${A.DEMO ? ' (exemplo)' : ''}</small>`;
   }
-  if (AV.lista && AV.lista.length) {
-    $('avaliacoes').style.display = 'block';
-    $('revs').innerHTML = AV.lista.map(r => `<figure class="rev"><span class="stars">★★★★★</span><p>“${esc(r.texto)}”</p><b>${esc(r.nome)}</b></figure>`).join('');
-    if (AV.link) $('aval-link').href = AV.link; else $('aval-link').style.display = 'none';
-  } else $('li-aval').style.display = 'none';
+  function renderAvaliacoes() {
+    const prop = revsProprias.slice().sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+    if (prop.length) {
+      const media = Math.round(prop.reduce((t, r) => t + (r.nota || 0), 0) / prop.length * 10) / 10;
+      $('avaliacoes').style.display = 'block'; $('li-aval').style.display = '';
+      $('rev-sum').style.display = 'flex';
+      $('rev-sum').innerHTML = `<b>${String(media).replace('.', ',')}</b><div><span class="stars">${estrelasTxt(Math.round(media))}</span><small>${prop.length} ${prop.length === 1 ? 'avaliação' : 'avaliações'} de clientes que marcaram pelo site</small></div>`;
+      const mostrar = revsAbertas ? prop : prop.slice(0, 6);
+      $('revs').innerHTML = mostrar.map(r => `<figure class="rev"><div class="meta"><span class="stars" aria-label="${r.nota} em 5 estrelas">${estrelasTxt(r.nota)}</span><span>${haQuanto(r.data)}</span></div>
+        <p>“${esc(r.texto)}”</p>${r.resposta && r.resposta.texto ? `<div class="resp"><b>Resposta de ${esc(L.nomeCurto || L.nome)}</b>${esc(r.resposta.texto)}</div>` : ''}
+        <figcaption class="who"><span class="av" aria-hidden="true">${esc((r.nome || '?').trim()[0] || '?').toUpperCase()}</span><span><b>${esc(nomeCurto(r.nome))}</b>${r.servico ? `<small>${esc(r.servico)}</small>` : ''}</span></figcaption></figure>`).join('');
+      $('revs-mais').style.display = !revsAbertas && prop.length > 6 ? 'block' : 'none';
+      $('btn-revs-mais').textContent = `Ver todas as ${prop.length} avaliações`;
+      if (AV.link) $('aval-link').href = AV.link; else $('aval-link').style.display = 'none';
+      if (prop.length >= 3 || !AV.nota) notaHero(media, prop.length, false); else notaHero(AV.nota, AV.total, true);
+      return;
+    }
+    $('rev-sum').style.display = 'none'; $('revs-mais').style.display = 'none';
+    if (AV.nota) notaHero(AV.nota, AV.total, true);
+    if (AV.lista && AV.lista.length) {
+      $('avaliacoes').style.display = 'block';
+      $('revs').innerHTML = AV.lista.map(r => `<figure class="rev"><span class="stars">★★★★★</span><p>“${esc(r.texto)}”</p><b>${esc(r.nome)}</b></figure>`).join('');
+      if (AV.link) $('aval-link').href = AV.link; else $('aval-link').style.display = 'none';
+    } else { $('avaliacoes').style.display = 'none'; $('li-aval').style.display = 'none'; }
+  }
+  $('btn-revs-mais').onclick = () => { revsAbertas = true; renderAvaliacoes(); };
+  renderAvaliacoes();
+
+  // Mapa: só carrega o do Google quando a pessoa pede (sem cookies de terceiros à entrada)
+  const moradaTxt = (L.morada || []).filter(Boolean).join(', ');
+  if (moradaTxt) {
+    const q = encodeURIComponent(L.mapaPesquisa || moradaTxt);
+    $('map-morada').textContent = moradaTxt;
+    $('btn-como-chegar').href = 'https://www.google.com/maps/dir/?api=1&destination=' + q;
+    $('btn-ver-mapa').onclick = () => { const f = document.createElement('iframe'); f.title = 'Mapa: ' + moradaTxt; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade'; f.src = `https://maps.google.com/maps?q=${q}&z=16&output=embed`; $('c-map').appendChild(f); $('c-map').querySelector('.in').style.display = 'none'; };
+  } else $('c-map').style.display = 'none';
 
   // Passos (3 para uma pessoa, 4 com equipa)
   const PASSOS = TEAM ? [['Serviço', 'Escolha o que quer fazer'], ['Com quem', 'Escolha a profissional'], ['Dia', 'Veja os dias com vagas'], ['Hora', 'Escolha e confirme']] : [['Serviço', 'Escolha o que quer fazer'], ['Dia', 'Veja os dias com vagas'], ['Hora', 'Escolha e confirme']];
@@ -791,7 +877,35 @@ footer a{text-decoration:none}
     });
     db.ref('config/campanha').on('value', s => { campanha = s.val() || { texto: '', desconto: 0, servicoAlvo: 'Todos' }; campanhaBanner(); renderServicos(); });
     db.ref('config/noticiasBarra').on('value', s => { const m = s.val(); $('noticias-texto').textContent = m || ''; $('noticias-bar').style.display = m && m.trim() ? 'block' : 'none'; });
+    db.ref('avaliacoes').on('value', s => { const v = s.val() || {}; revsProprias = Object.keys(v).map(k => v[k]).filter(r => r && r.nota && r.texto); renderAvaliacoes(); });
   }).catch(() => { $('slots').innerHTML = '<p class="empty">Não foi possível carregar a agenda. Verifique a internet e recarregue a página.</p>'; });
+
+  // Pedido de avaliação: o link que a dona envia depois da visita (?avaliar=<marcação>&s=<serviço>)
+  const QS = new URLSearchParams(location.search), idAval = QS.get('avaliar');
+  if (idAval && /^[\w-]{4,40}$/.test(idAval)) {
+    if (QS.get('s')) $('rv-sub').textContent = `Conte-nos como correu: ${QS.get('s')}.`;
+    if (QS.get('n')) $('rv-nome').value = nomeCurto(QS.get('n'));
+    setTimeout(() => abrir('reviewModal'), 600);
+    $('btn-rv-enviar').onclick = async () => {
+      const nota = +((document.querySelector('input[name="rv-n"]:checked') || {}).value || 0), nome = $('rv-nome').value.trim(), texto = $('rv-texto').value.trim();
+      if (!nota) return void ($('rv-err').textContent = 'Escolha de 1 a 5 estrelas.');
+      if (!nome) return void ($('rv-err').textContent = 'Escreva o seu nome.');
+      if (texto.length < 3) return void ($('rv-err').textContent = 'Escreva uma frase sobre a visita.');
+      $('btn-rv-enviar').disabled = true; $('rv-err').textContent = '';
+      try {
+        await A.iniciar(false);
+        await A.db.ref('avaliacoesPendentes/' + idAval).set({ nome, nota, texto, servico: (QS.get('s') || '').slice(0, 120), data: new Date().toISOString() });
+        $('rv-form').style.display = 'none'; $('rv-ok').style.display = 'block';
+        history.replaceState(null, '', location.pathname);
+      } catch (e) { $('rv-err').textContent = 'Esta avaliação já foi enviada, ou o link não é válido.'; $('btn-rv-enviar').disabled = false; }
+    };
+  }
+  // Link direto para marcar (bio do Instagram): .../marcar/ ou ?marcar, com ?s=<serviço> opcional
+  if (QS.has('marcar') || location.hash === '#marcar') {
+    const sv = QS.get('s'), i = sv ? L.servicos.findIndex(x => x.nome.toLowerCase() === sv.toLowerCase()) : -1;
+    if (i >= 0) escolherServico(i);
+    setTimeout(() => { const m = $('marcar'); if (m) m.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 350);
+  }
 
   if (L.emailjs.publicKey) {
     const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';

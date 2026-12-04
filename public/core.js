@@ -105,7 +105,7 @@
 
   // ---- Imitação mínima da Realtime Database (só para demonstração) ----
   function demoDB() {
-    const KEY = 'demo-db-' + L.id;
+    const KEY = 'demo-db-v2-' + L.id;
     let tree = null;
     try { tree = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!tree) tree = semente();
@@ -188,8 +188,17 @@
         sl.forEach(x => { const o = (ocupacao[di] = ocupacao[di] || {}); if (pid) (o[pid] = o[pid] || {})[x] = id; else o[x] = id; });
       }
     }
+    // Avaliações de exemplo, ligadas a marcações já feitas
+    const textos = ['Adorei o resultado, ficou exatamente como pedi. Volto de certeza!', 'Muito cuidadosa e simpática. O espaço é lindo e super limpo.', 'Marcar pelo site foi rapidíssimo e não houve atrasos nenhuns.', 'Trabalho impecável, duraram imenso tempo.', 'Atendimento cinco estrelas, recomendo a todas as amigas.'];
+    const passadas = Object.keys(reservas).filter(id => reservas[id].dataExata < iso(hoje) && reservas[id].status === 'ativo');
+    const avaliacoes = {}, avaliacoesPendentes = {};
+    passadas.slice(-7).forEach((id, k) => {
+      const r = reservas[id], a = { nome: r.clienteNome, nota: k === 2 ? 4 : 5, texto: textos[k % textos.length], servico: r.servicoNome, data: new Date(isoParaData(r.dataExata).getTime() + 20 * 36e5).toISOString() };
+      if (k === 6) avaliacoesPendentes[id] = a; else { if (k === 0) a.resposta = { texto: 'Obrigada! Foi um gosto receber-te.', data: a.data }; avaliacoes[id] = a; }
+      r.avaliacaoPedida = true;
+    });
     return {
-      reservas, ocupacao, precos: {}, bloqueios: {},
+      reservas, ocupacao, precos: {}, bloqueios: {}, avaliacoes, avaliacoesPendentes,
       admins: { demo: true },
       staff: Object.fromEntries(EQUIPA.map(p => ['demo-' + p.id, { id: p.id, email: p.id + '@exemplo.pt' }])),
       convites: Object.fromEntries(EQUIPA.map(p => [(p.id + '@exemplo,pt'), p.id])),

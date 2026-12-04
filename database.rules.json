@@ -93,6 +93,21 @@
     "notificacoes": {
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       ".write": false
+    },
+    "avaliacoes": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "avaliacoesPendentes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true || (!data.exists() && newData.exists() && root.child('reservas').child($id).exists())",
+        ".validate": "auth != null && root.child('admins').child(auth.uid).val() === true || (newData.hasChildren(['nome','nota','texto','data']) && newData.child('nota').isNumber() && newData.child('nota').val() >= 1 && newData.child('nota').val() <= 5 && newData.child('nome').isString() && newData.child('nome').val().length > 0 && newData.child('nome').val().length <= 60 && newData.child('texto').isString() && newData.child('texto').val().length >= 3 && newData.child('texto').val().length <= 600 && newData.child('data').isString() && newData.child('data').val().length <= 40 && (!newData.child('servico').exists() || (newData.child('servico').isString() && newData.child('servico').val().length <= 120)))",
+        "$outro": {
+          ".validate": "auth != null && root.child('admins').child(auth.uid).val() === true || $outro === 'nome' || $outro === 'nota' || $outro === 'texto' || $outro === 'data' || $outro === 'servico'"
+        }
+      }
     }
   }
 }

@@ -629,7 +629,7 @@ footer a{text-decoration:none}
 
   // Mapa: só carrega o do Google quando a pessoa pede (sem cookies de terceiros à entrada)
   const moradaTxt = (L.morada || []).filter(Boolean).join(', ');
-  if (moradaTxt) {
+  if (moradaTxt && (L.mapa || L.mapaPesquisa)) {
     const q = encodeURIComponent(L.mapaPesquisa || moradaTxt);
     $('map-morada').textContent = moradaTxt;
     $('btn-como-chegar').href = 'https://www.google.com/maps/dir/?api=1&destination=' + q;

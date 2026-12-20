@@ -45,6 +45,15 @@ Se não definires `MAIL_USER`/`MAIL_PASS`, o email é simplesmente ignorado — 
 
 **Painel:** faturação limpa por mês, nº de marcações, serviço mais popular, gráficos mensal e semanal, CRM de clientes (pesquisa, ordenação, exportar Excel), agenda semanal com nomes, confirmações WhatsApp pendentes (individual ou todas), marcações manuais múltiplas com repetição (semanal/quinzenal/mensal) e pesquisa automática da cliente pelo telemóvel, vouchers (ex.: Odisseias) com valor líquido, alterar/repor preços, bloquear dias ou horas, barra de notícias, campanhas, lista de marcações com Pago / Faltou / Eliminar.
 
+## Traga uma amiga e cartão de visitas
+Liga-se em `loja.js > fidelidade` (`ativo`, `desconto` e `visitas`).
+- **Código pessoal:** depois da primeira marcação, a cliente recebe um código (ex.: MARIA-7K2Q) e um botão para o enviar às amigas pelo WhatsApp. O link já põe o código na marcação da amiga (`?amiga=CODIGO`).
+- **Desconto por amiga:** quando a dona carrega em **Pago** na marcação da amiga, quem a trouxe ganha o desconto (25% por omissão). Só conta se a amiga for cliente nova (primeira visita paga com aquele telemóvel) e se não usar o próprio código. Se faltar, não conta.
+- **Cartão:** cada visita paga é um carimbo. Com `visitas: 10`, ao fim de 9 visitas pagas a 10.ª é grátis. A visita grátis não conta carimbo.
+- **Um desconto por marcação:** na marcação, a cliente escolhe usar os 25% ou a marcação grátis, ou guardá-los. A dona vê no painel o que foi pedido e o preço normal.
+- **A cliente vê o cartão** em "O meu cartão" no menu do site (ou em `?cartao`). O cartão fica ligado ao telemóvel dela na primeira visita paga.
+- **Segurança:** só a dona (e a equipa) dá carimbos e descontos, pelo painel. O site só cria o código e não consegue mudar cartões. Lembra-te de publicar as regras novas: `firebase deploy --only database`.
+
 ## Segurança (diferente do site antigo)
 - Painel protegido por **Firebase Auth** + lista `admins` nas regras — não há palavra-passe no código.
 - Os dados das clientes (`reservas`) **só são lidos pela dona**. O site público só vê `ocupacao` (que horas estão ocupadas, sem nomes).

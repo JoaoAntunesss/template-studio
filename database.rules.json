@@ -60,6 +60,24 @@
         },
         "servicoNome": {
           ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "codigoAmiga": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{2,10}-[A-Z0-9]{4}$/)"
+        },
+        "meuCodigo": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{2,10}-[A-Z0-9]{4}$/)"
+        },
+        "descontoPedido": {
+          ".validate": "newData.isString() && (newData.val() === 'amiga' || newData.val() === 'gratis')"
+        },
+        "precoOriginal": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "fidOk": {
+          ".validate": "newData.isBoolean() && (auth != null && root.child('admins').child(auth.uid).val() === true || (auth != null && root.child('staff').child(auth.uid).child('id').val() != null))"
+        },
+        "fidAmigaOk": {
+          ".validate": "newData.isBoolean() && (auth != null && root.child('admins').child(auth.uid).val() === true || (auth != null && root.child('staff').child(auth.uid).child('id').val() != null))"
         }
       }
     },
@@ -107,6 +125,28 @@
         "$outro": {
           ".validate": "auth != null && root.child('admins').child(auth.uid).val() === true || $outro === 'nome' || $outro === 'nota' || $outro === 'texto' || $outro === 'data' || $outro === 'servico'"
         }
+      }
+    },
+    "fidelidade": {
+      "codigos": {
+        "$c": {
+          ".read": true,
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true || (!data.exists() && newData.exists())",
+          ".validate": "$c.matches(/^[A-Z]{2,10}-[A-Z0-9]{4}$/) && newData.hasChildren(['nome']) && newData.child('nome').isString() && newData.child('nome').val().length > 0 && newData.child('nome').val().length <= 40",
+          "$outro": {
+            ".validate": "$outro === 'nome'"
+          }
+        }
+      },
+      "cartoes": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true || (auth != null && root.child('staff').child(auth.uid).child('id').val() != null)",
+        "$c": {
+          ".read": true
+        }
+      },
+      "telCodigo": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true || (auth != null && root.child('staff').child(auth.uid).child('id').val() != null)",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true || (auth != null && root.child('staff').child(auth.uid).child('id').val() != null)"
       }
     }
   }

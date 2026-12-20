@@ -104,6 +104,11 @@ window.LOJA = {
   pagamentos: [" MB Way", " Multibanco", " Numerário (no local)"],
   pedirNif: true,
 
+  // Fidelização: "Traga uma amiga" + cartão de visitas. ativo:false esconde tudo.
+  // desconto = % que a cliente ganha por cada amiga nova que vier mesmo (dado quando a dona carrega em "Pago")
+  // visitas = tamanho do cartão: com 10, a cada 9 visitas pagas a 10.ª é grátis. Só um desconto por marcação.
+  fidelidade: { ativo: true, desconto: 25, visitas: 10 },
+
   // Vouchers de plataformas (ex.: Odisseias). ativo:false esconde tudo.
   vouchers: { ativo: true, nome: "Odisseias" },
 

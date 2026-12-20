@@ -334,6 +334,35 @@ footer a{text-decoration:none}
   .reveal{opacity:1;transform:none}
   #noticias-bar span{animation:none;padding-left:16px}
 }
+/* ---------- Fidelização: traga uma amiga + cartão de visitas ---------- */
+.fid-ok{display:block;font-size:.82rem;margin-top:6px;min-height:1.2em;color:var(--muted)}
+.fid-ok.sim{color:#2e7d4f}.fid-ok.nao{color:#b23a48}
+.fid-convite{margin:4px 0 16px;padding:18px;border-radius:var(--r-md);background:var(--soft);text-align:left}
+.fid-convite b.t{display:block;font-family:var(--font-title);font-size:1.3rem;color:var(--accent-dark);line-height:1.25}
+.fid-convite p{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
+.fid-cod{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1.5px dashed var(--accent-color);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:10px}
+.fid-cod span{font-weight:700;letter-spacing:.08em;font-size:1.1rem}
+.fid-cod button{font-size:.8rem;font-weight:700;color:var(--accent-dark);background:none}
+.btn-wa{background:#25D366;color:#fff;width:100%}
+.btn-wa:hover{background:#1ebe5b}
+.cartao{border-radius:var(--r-md);padding:20px;background:linear-gradient(135deg,var(--accent-dark),var(--accent-color));color:#fff;margin:14px 0 16px;box-shadow:0 18px 40px -20px var(--accent-dark)}
+.cartao .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cartao .top b{font-family:var(--font-title);font-size:1.35rem}
+.cartao .top small{opacity:.85;font-size:.8rem;letter-spacing:.06em}
+.carimbos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 10px}
+.carimbos i{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.6);display:grid;place-items:center;font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:.04em}
+.carimbos i.on{background:#fff;border:2px solid #fff;color:var(--accent-dark)}
+.carimbos i.on::before{content:'';width:46%;height:46%;border-radius:50%;background:var(--accent-color)}
+.carimbos i.gratis{border-style:solid;border-color:#fff}
+.carimbos i.gratis.on::before{display:none}
+.carimbos i.pop{animation:carPop .6s var(--ease)}
+@keyframes carPop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.cartao .falta{font-size:.88rem;opacity:.92}
+.fid-premios{display:grid;gap:8px;margin-bottom:14px}
+.fid-premio{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r-sm);background:var(--soft)}
+.fid-premio b{font-family:var(--font-title);font-size:1.5rem;color:var(--accent-dark);min-width:56px}
+.fid-premio small{display:block;color:var(--muted);font-size:.82rem}
+.fid-premio.novo{animation:carPop .6s var(--ease)}
 </style>
 </head>
 <body>
@@ -349,6 +378,7 @@ footer a{text-decoration:none}
       <li><a href="#trabalhos">Trabalhos</a></li>
       <li id="li-aval"><a href="#avaliacoes">Avaliações</a></li>
       <li><a href="#contactos">Contactos</a></li>
+      <li id="li-cartao" style="display:none"><a href="#" id="lnk-cartao">O meu cartão</a></li>
     </ul>
     <div class="nav-right">
       <a href="#marcar" class="btn">Marcar</a>
@@ -481,6 +511,8 @@ footer a{text-decoration:none}
     <div class="field"><label for="clienteTelemovel">Telemóvel (WhatsApp)</label><input id="clienteTelemovel" type="tel" maxlength="20" autocomplete="tel" placeholder="9xx xxx xxx"></div>
     <div class="field"><label for="clienteEmail">Email <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="clienteEmail" type="email" maxlength="120" autocomplete="email" placeholder="para receber a confirmação"></div>
     <div class="field" id="f-nif"><label for="clienteNif">NIF <span style="font-weight:400;color:var(--muted)">(opcional, para fatura)</span></label><input id="clienteNif" maxlength="12" inputmode="numeric"></div>
+    <div class="field" id="f-amiga" style="display:none"><label for="codigoAmiga">Código de amiga <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="codigoAmiga" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: MARIA-7K2Q" style="text-transform:uppercase"><small class="fid-ok" id="amiga-ok" aria-live="polite"></small></div>
+    <div class="field" id="f-desc" style="display:none"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Os seus descontos</span><div class="pays" id="descs"></div></div>
     <div class="field"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Pagamento no dia</span><div class="pays" id="pays"></div></div>
     <div class="field consent"><label><input type="checkbox" id="rgpd"> Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</label></div>
     <p class="err" id="bk-err" role="alert"></p>
@@ -493,10 +525,32 @@ footer a{text-decoration:none}
     <svg class="ok-ic" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="40"/><path d="M27 44l11 11 22-23"/></svg>
     <h3 id="ok-t">Está marcado!</h3>
     <p id="successInfo" style="color:var(--muted);margin:8px 0 18px"></p>
+    <div class="fid-convite" id="fid-convite" style="display:none">
+      <b class="t" id="fid-conv-t">Traga uma amiga e ganhe 25%</b>
+      <p id="fid-conv-p"></p>
+      <div class="fid-cod"><span id="fid-conv-cod"></span><button type="button" data-copiar="fid-conv-cod">Copiar</button></div>
+      <a class="btn btn-wa" id="fid-conv-wa" target="_blank" rel="noopener">Enviar às amigas pelo WhatsApp</a>
+      <button class="btn btn-soft" type="button" data-cartao style="width:100%;margin-top:8px">Ver o meu cartão</button>
+    </div>
     <a id="btnGoogleCalendar" class="btn btn-main" href="#" target="_blank" rel="noopener" style="width:100%">Adicionar ao calendário</a>
     <button class="btn btn-soft" data-fechar="successModal" style="width:100%;margin-top:10px">Fechar</button>
   </div>
 </div>
+<div class="sheet" id="cartaoModal" role="dialog" aria-modal="true" aria-labelledby="ct-t">
+  <div class="sheet-in">
+    <button class="close" data-fechar="cartaoModal" aria-label="Fechar">×</button>
+    <h3 id="ct-t">O meu cartão</h3>
+    <div class="cartao" id="ct-cartao"></div>
+    <div class="fid-premios" id="ct-premios"></div>
+    <div class="fid-convite" style="margin-bottom:0">
+      <b class="t" id="ct-conv-t"></b>
+      <p id="ct-conv-p"></p>
+      <div class="fid-cod"><span id="ct-cod"></span><button type="button" data-copiar="ct-cod">Copiar</button></div>
+      <a class="btn btn-wa" id="ct-wa" target="_blank" rel="noopener">Enviar às amigas pelo WhatsApp</a>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="rv-t">
   <div class="sheet-in">
     <button class="close" data-fechar="reviewModal" aria-label="Fechar">×</button>
@@ -812,8 +866,9 @@ footer a{text-decoration:none}
     $('sum-ic').innerHTML = p && p.foto ? `<img src="${esc(p.foto)}" alt="">` : iconFor(s.cat); $('sum-serv').textContent = s.nome;
     $('sum-prof').textContent = p ? 'com ' + p.nome : '';
     $('modalInfo').textContent = `${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })} às ${hora}`;
-    $('modalPrecoTotal').textContent = eur(precoFinal(s).final);
     $('bk-err').textContent = '';
+    fid.prepararFolha();
+    atualizarPrecoFolha();
     abrir('bookingModal');
   }
 
@@ -828,7 +883,7 @@ footer a{text-decoration:none}
     const nome = $('clienteNome').value.trim(), tel = $('clienteTelemovel').value.trim(), email = $('clienteEmail').value.trim();
     const nif = $('clienteNif').value.trim() || 'Consumidor Final', pag = document.querySelector('input[name=pag]:checked');
     const pagamento = pag ? pag.value : L.pagamentos[0];
-    const s = L.servicos[servSel], blocos = A.blocosDe(s), preco = Math.round(precoFinal(s).final * 100) / 100;
+    const s = L.servicos[servSel], blocos = A.blocosDe(s), precoBase = Math.round(precoFinal(s).final * 100) / 100, preco = precoComDesconto(precoBase);
     if (!$('rgpd').checked) { $('bk-err').textContent = 'Para continuar, aceite a política de privacidade.'; $('rgpd').focus(); return; }
     if (!nome) { $('bk-err').textContent = 'Escreva o seu nome.'; $('clienteNome').focus(); return; }
     if (!A.telValido(tel)) { $('bk-err').textContent = 'Escreva um telemóvel com 9 dígitos.'; $('clienteTelemovel').focus(); return; }
@@ -842,6 +897,7 @@ footer a{text-decoration:none}
       estadoPagamento: 'A Pagar no Dia', status: 'ativo', dataRegisto: new Date().toISOString(), mensagemEnviada: false
     };
     if (cel.pid) up['reservas/' + id].prof = cel.pid;
+    const novoCodigo = fid.juntarMarcacao(up['reservas/' + id], up, nome, precoBase);
     // Escrita atómica: se outra pessoa marcou o mesmo horário entretanto, as regras recusam tudo.
     for (let k = 0; k < blocos; k++) up[A.chaveOcup(cel.dIso, A.HORAS[i + k], cel.pid)] = id;
     try { await A.db.ref().update(up); }
@@ -852,8 +908,130 @@ footer a{text-decoration:none}
     $('successInfo').textContent = `${s.nome}${cel.pid ? ' com ' + A.prof(cel.pid).nome : ''}, ${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })} às ${cel.hora}. Até breve!`;
     $('btnGoogleCalendar').href = linkCalendar(s.nome, cel.dIso, cel.hora, blocos);
     ['clienteNome', 'clienteTelemovel', 'clienteEmail', 'clienteNif'].forEach(x => $(x).value = ''); $('rgpd').checked = false;
+    fid.depoisDeMarcar(novoCodigo, nome);
     abrir('successModal'); confetti();
   };
+
+  // ---------- Fidelização: traga uma amiga + cartão de visitas ----------
+  // Cada cliente recebe um código. A amiga nova marca com ele e, quando a dona carrega em "Pago",
+  // quem a trouxe ganha um desconto. Cada visita paga é um carimbo; com o cartão cheio, a visita seguinte é grátis.
+  // Os créditos só são dados no painel (regras da base de dados), nunca pelo site.
+  const FIDC = L.fidelidade || {}, FID = !!FIDC.ativo;
+  const FD = FIDC.desconto || 25, FV = Math.max(3, FIDC.visitas || 10);
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const KCOD = 'fid-codigo-' + L.id;
+  let descSel = '';
+  const precoComDesconto = base => descSel === 'gratis' ? 0 : descSel === 'amiga' ? Math.round(base * (1 - FD / 100) * 100) / 100 : base;
+  function atualizarPrecoFolha() {
+    const base = precoFinal(L.servicos[servSel]).final, f = precoComDesconto(base);
+    $('modalPrecoTotal').innerHTML = f !== base ? `<s style="font-size:.95rem;color:var(--muted);margin-right:6px">${eur(base)}</s>${eur(f)}` : eur(base);
+  }
+  const siteBase = () => (L.site || location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '')).replace(/\/?$/, '/');
+  const linkAmiga = c => `${siteBase()}?amiga=${encodeURIComponent(c)}#marcar`;
+  const msgAmiga = c => `Olá! Conheces o ${L.nome}? Marca aqui com o meu código ${c}: ${linkAmiga(c)}`;
+  const fid = (function () {
+    let meu = lsGet(KCOD), cartao = null, amigaOk = null, tVal = 0, ouvindo = '';
+    const vazio = () => ({ carimbos: 0, descontos: 0, gratis: 0, amigas: 0 });
+    function gerar(nome) {
+      const base = (String(nome).trim().split(/\s+/)[0] || 'CLIENTE').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10) || 'CLIENTE';
+      const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = '';
+      const n = new Uint32Array(4); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(n) : n.forEach((_, i) => n[i] = Math.random() * 1e9);
+      n.forEach(x => r += al[x % al.length]);
+      return (base.length < 2 ? 'CLIENTE' : base) + '-' + r;
+    }
+    function ouvir() {
+      if (!FID || !meu || ouvindo === meu || !A.db) return;
+      ouvindo = meu; $('li-cartao').style.display = '';
+      A.db.ref('fidelidade/cartoes/' + meu).on('value', s => {
+        const antes = cartao; cartao = Object.assign(vazio(), s.val() || {});
+        render(antes);
+      });
+    }
+    function render(antes) {
+      if (!meu) return;
+      const c = cartao || vazio(), n = Math.min(c.carimbos || 0, FV - 1), cheio = (c.gratis || 0) > 0;
+      const nome = (lsGet(KCOD + '-nome') || '').split(' ')[0];
+      let bolas = '';
+      for (let i = 0; i < FV - 1; i++) bolas += `<i class="${i < n ? 'on' : ''}${antes && i === n - 1 && (antes.carimbos || 0) < n ? ' pop' : ''}" aria-hidden="true"></i>`;
+      bolas += `<i class="gratis${cheio ? ' on' : ''}" aria-hidden="true">GRÁTIS</i>`;
+      const falta = FV - 1 - n;
+      $('ct-cartao').innerHTML = `<div class="top"><b>${esc(L.nome)}</b><small>${esc(nome ? nome.toUpperCase() : 'CARTÃO DE CLIENTE')}</small></div>
+        <div class="carimbos" role="img" aria-label="${n} de ${FV - 1} carimbos">${bolas}</div>
+        <div class="falta">${cheio ? 'Tem uma marcação grátis à sua espera.' : falta === FV - 1 ? `A cada visita ganha um carimbo. À ${FV}.ª, a marcação é grátis.` : `Falta${falta === 1 ? '' : 'm'} ${falta} visita${falta === 1 ? '' : 's'} para a marcação grátis.`}</div>`;
+      const pr = [];
+      if (c.descontos > 0) pr.push(`<div class="fid-premio${antes && (antes.descontos || 0) < c.descontos ? ' novo' : ''}"><b>-${FD}%</b><div>${c.descontos === 1 ? '1 desconto por usar' : c.descontos + ' descontos por usar'}<small>Por ter trazido ${c.amigas === 1 ? 'uma amiga' : (c.amigas || c.descontos) + ' amigas'}. Escolha-o na próxima marcação.</small></div></div>`);
+      if (c.gratis > 0) pr.push(`<div class="fid-premio${antes && (antes.gratis || 0) < c.gratis ? ' novo' : ''}"><b>0€</b><div>${c.gratis === 1 ? '1 marcação grátis' : c.gratis + ' marcações grátis'}<small>O cartão ficou completo. Escolha-a na próxima marcação.</small></div></div>`);
+      $('ct-premios').innerHTML = pr.join('');
+      $('ct-conv-t').textContent = `Traga uma amiga e ganhe ${FD}%`;
+      $('ct-conv-p').textContent = `Por cada amiga nova que vier com o seu código, ganha ${FD}% na marcação seguinte.`;
+      $('ct-cod').textContent = meu; $('ct-wa').href = 'https://wa.me/?text=' + encodeURIComponent(msgAmiga(meu));
+      renderDescontos();
+    }
+    function renderDescontos() {
+      const c = cartao || vazio(), ops = [];
+      if (c.descontos > 0) ops.push(['amiga', `-${FD}% (amiga)`]);
+      if (c.gratis > 0) ops.push(['gratis', 'Marcação grátis']);
+      $('f-desc').style.display = ops.length ? '' : 'none';
+      if (!ops.length) { descSel = ''; return; }
+      if (descSel && !ops.some(o => o[0] === descSel)) descSel = '';
+      $('descs').innerHTML = [['', 'Guardar para depois'], ...ops].map(([v, t]) => `<label><input type="radio" name="desc" value="${v}" ${v === descSel ? 'checked' : ''}><span>${t}</span></label>`).join('');
+    }
+    $('descs').addEventListener('change', e => { descSel = e.target.value; atualizarPrecoFolha(); });
+    async function validarAmiga() {
+      const el = $('codigoAmiga'), ok = $('amiga-ok'), v = el.value.trim().toUpperCase().replace(/\s+/g, '');
+      amigaOk = null; ok.className = 'fid-ok'; ok.textContent = '';
+      if (!v) return;
+      if (!/^[A-Z]{2,10}-[A-Z0-9]{4}$/.test(v)) { if (v.length >= 7) { ok.className = 'fid-ok nao'; ok.textContent = 'O código tem o formato NOME-XXXX.'; } return; }
+      if (v === meu) { ok.className = 'fid-ok nao'; ok.textContent = 'Este é o seu próprio código.'; return; }
+      const t = ++tVal; let d = null;
+      try { d = (await A.db.ref('fidelidade/codigos/' + v).once('value')).val(); } catch (e) {}
+      if (t !== tVal) return;
+      if (d && d.nome) { amigaOk = v; ok.className = 'fid-ok sim'; ok.textContent = `Código de ${d.nome}. Obrigada por virem juntas!`; }
+      else { ok.className = 'fid-ok nao'; ok.textContent = 'Não encontrámos este código.'; }
+    }
+    $('codigoAmiga').addEventListener('input', () => { clearTimeout(validarAmiga._t); validarAmiga._t = setTimeout(validarAmiga, 350); });
+    return {
+      iniciar() {
+        if (!FID) return;
+        const q = new URLSearchParams(location.search).get('amiga');
+        if (q && !meu) { $('codigoAmiga').value = q.toUpperCase(); lsSet('fid-amiga-' + L.id, q.toUpperCase()); }
+        else if (!meu && lsGet('fid-amiga-' + L.id)) $('codigoAmiga').value = lsGet('fid-amiga-' + L.id);
+        ouvir();
+        if (new URLSearchParams(location.search).has('cartao') && meu) setTimeout(() => abrir('cartaoModal'), 300);
+      },
+      prepararFolha() {
+        if (!FID) return;
+        $('f-amiga').style.display = meu ? 'none' : '';
+        if (!meu && $('codigoAmiga').value) validarAmiga();
+        renderDescontos();
+      },
+      // Junta à marcação os campos de fidelização (e cria o código da cliente, se ainda não tiver)
+      juntarMarcacao(r, up, nome, precoBase) {
+        if (!FID) return null;
+        let novo = null;
+        if (!meu) { novo = gerar(nome); up['fidelidade/codigos/' + novo] = { nome: String(nome).trim().split(/\s+/)[0].slice(0, 40) }; }
+        r.meuCodigo = meu || novo;
+        if (!meu && amigaOk) r.codigoAmiga = amigaOk;
+        if (descSel) { r.descontoPedido = descSel; r.precoOriginal = precoBase; }
+        return novo;
+      },
+      depoisDeMarcar(novo, nome) {
+        if (!FID) { $('fid-convite').style.display = 'none'; return; }
+        if (novo) { meu = novo; lsSet(KCOD, novo); lsSet(KCOD + '-nome', nome || ''); try { localStorage.removeItem('fid-amiga-' + L.id); } catch (e) {} ouvir(); }
+        descSel = ''; amigaOk = null; $('codigoAmiga').value = ''; $('amiga-ok').textContent = '';
+        $('fid-conv-t').textContent = `Traga uma amiga e ganhe ${FD}%`;
+        $('fid-conv-p').textContent = `Envie o seu código às amigas. Por cada amiga nova que vier, ganha ${FD}% na próxima marcação, e cada visita conta para o cartão: à ${FV}.ª, é grátis.`;
+        $('fid-conv-cod').textContent = meu; $('fid-conv-wa').href = 'https://wa.me/?text=' + encodeURIComponent(msgAmiga(meu));
+        $('fid-convite').style.display = meu ? '' : 'none';
+      },
+      abrirCartao() { if (meu) { render(); abrir('cartaoModal'); } }
+    };
+  })();
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-cartao],#lnk-cartao'); if (c) { e.preventDefault(); if (c.closest('#successModal')) fechar('successModal'); fid.abrirCartao(); return; }
+    const cp = e.target.closest('[data-copiar]'); if (cp) { const t = $(cp.dataset.copiar).textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { cp.textContent = 'Copiado'; setTimeout(() => cp.textContent = 'Copiar', 1500); }).catch(() => {}); }
+  });
 
   // Confettis discretos nas cores da loja
   function confetti() {
@@ -878,6 +1056,7 @@ footer a{text-decoration:none}
     db.ref('config/campanha').on('value', s => { campanha = s.val() || { texto: '', desconto: 0, servicoAlvo: 'Todos' }; campanhaBanner(); renderServicos(); });
     db.ref('config/noticiasBarra').on('value', s => { const m = s.val(); $('noticias-texto').textContent = m || ''; $('noticias-bar').style.display = m && m.trim() ? 'block' : 'none'; });
     db.ref('avaliacoes').on('value', s => { const v = s.val() || {}; revsProprias = Object.keys(v).map(k => v[k]).filter(r => r && r.nota && r.texto); renderAvaliacoes(); });
+    fid.iniciar();
   }).catch(() => { $('slots').innerHTML = '<p class="empty">Não foi possível carregar a agenda. Verifique a internet e recarregue a página.</p>'; });
 
   // Pedido de avaliação: o link que a dona envia depois da visita (?avaliar=<marcação>&s=<serviço>)

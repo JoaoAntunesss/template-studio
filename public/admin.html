@@ -640,7 +640,7 @@
         const d = t.dataset;
         if (d.wa) abrirWA(d.wa);
         else if (d.enviado) A.db.ref(`reservas/${d.enviado}`).update({ mensagemEnviada: true });
-        else if (d.pago && confirm('Confirmar que esta marcação já foi paga?')) A.db.ref(`reservas/${d.pago}`).update({ estadoPagamento: 'Já Pago' });
+        else if (d.pago && confirm('Confirmar que esta marcação já foi paga?')) A.db.ref(`reservas/${d.pago}`).update({ estadoPagamento: 'Já Pago' }).then(() => fidPago(d.pago)).catch(e => console.warn('Fidelização:', e));
         else if (d.falta && confirm('Registar não comparência (falta)? O valor não conta para a faturação.')) A.db.ref(`reservas/${d.falta}`).update({ status: 'noshow' });
         else if (d.del && confirm('Cancelar/eliminar esta marcação definitivamente? O horário fica livre no site.')) eliminarReserva(d.del);
         else if (d.vou) confirmarVoucher(d.vou);
@@ -649,6 +649,54 @@
     $('btn-todos-enviados').onclick = () => {
         const p = pendentesWA(); if (!p.length) return;
         if (confirm(`Marcar as ${p.length} marcações pendentes como "enviadas"?`)) { const u = {}; p.forEach(r => u[`reservas/${r.id}/mensagemEnviada`] = true); A.db.ref().update(u); }
+    };
+
+    // ---------- Fidelização: traga uma amiga + cartão de visitas ----------
+    // Corre quando a dona carrega em "Pago". Dá um carimbo à cliente (com o cartão cheio, ganha uma marcação grátis),
+    // gasta o desconto que ela pediu e, se for uma cliente nova que veio com um código, dá o desconto a quem a trouxe.
+    const FIDC = L.fidelidade || {}, FID = !!FIDC.ativo, FD = FIDC.desconto || 25, FV = Math.max(3, FIDC.visitas || 10);
+    const cartaoVazio = nome => ({ nome: nome || '', carimbos: 0, descontos: 0, gratis: 0, amigas: 0 });
+    async function fidPago(id) {
+        const r = reservasDB.find(x => x.id === id);
+        if (!FID || !r || r.fidOk || r.status === 'noshow') return;
+        const db = A.db, tel = A.telInt(r.clienteTelemovel), u = {};
+        const ler = async p => (await db.ref(p).once('value')).val();
+        // O código da cliente fica ligado ao telemóvel na primeira visita paga; depois manda sempre o do telemóvel
+        let cod = tel ? await ler('fidelidade/telCodigo/' + tel) : null;
+        if (!cod && r.meuCodigo && tel) { cod = r.meuCodigo; u['fidelidade/telCodigo/' + tel] = cod; }
+        if (cod) {
+            const c = Object.assign(cartaoVazio((r.clienteNome || '').split(' ')[0]), await ler('fidelidade/cartoes/' + cod) || {});
+            if (r.descontoPedido === 'gratis' && c.gratis > 0) c.gratis--; // a visita grátis não conta carimbo
+            else {
+                if (r.descontoPedido === 'amiga' && c.descontos > 0) c.descontos--;
+                c.carimbos = (c.carimbos || 0) + 1;
+                if (c.carimbos >= FV - 1) { c.carimbos = 0; c.gratis = (c.gratis || 0) + 1; }
+            }
+            u['fidelidade/cartoes/' + cod] = c;
+        }
+        // Quem trouxe a amiga só ganha se ela for cliente nova (primeira visita paga com este telemóvel)
+        if (r.codigoAmiga && r.codigoAmiga !== cod) {
+            const pagaAntes = reservasDB.some(x => x.id !== id && A.telInt(x.clienteTelemovel) === tel && x.status !== 'noshow' && (x.estadoPagamento === 'Já Pago' || isVoucherPago(x.estadoPagamento)));
+            if (!pagaAntes) {
+                const dono = await ler('fidelidade/codigos/' + r.codigoAmiga);
+                if (dono) {
+                    const c = Object.assign(cartaoVazio(dono.nome), await ler('fidelidade/cartoes/' + r.codigoAmiga) || {});
+                    c.descontos = (c.descontos || 0) + 1; c.amigas = (c.amigas || 0) + 1;
+                    u['fidelidade/cartoes/' + r.codigoAmiga] = c;
+                    u[`reservas/${id}/fidAmigaOk`] = true;
+                }
+            }
+        }
+        u[`reservas/${id}/fidOk`] = true;
+        await db.ref().update(u);
+    }
+    const fidTags = r => {
+        if (!FID) return '';
+        const t = [];
+        if (r.codigoAmiga) t.push(`Veio com o código <b>${esc(r.codigoAmiga)}</b>${r.fidAmigaOk ? ' (desconto dado a quem a trouxe)' : ''}`);
+        if (r.descontoPedido) t.push(`Pediu ${r.descontoPedido === 'gratis' ? 'a marcação grátis do cartão' : `-${FD}% por ter trazido uma amiga`}${r.precoOriginal != null ? ` · preço normal ${A.eur(r.precoOriginal)}` : ''}`);
+        if (r.fidOk) t.push('Cartão atualizado');
+        return t.length ? `<br><small style="color:var(--accent-dark)">${t.join(' · ')}</small>` : '';
     };
 
     function eliminarReserva(id) {
@@ -857,7 +905,7 @@
             const podePagar = !falta && e !== 'Já Pago' && !isVoucher(e) && !isVoucherPago(e);
             return `<div class="admin-list-item" style="${falta ? 'opacity:0.6;background:#f9f9f9' : ''}">
                 <span><strong>${esc(r.clienteNome)}</strong>${pillProf(r.prof)} — <b style="color:var(--accent-dark)">${A.eur(r.preco)}</b> (${esc(r.pagamento || '-')}) ${badge} ${falta ? '<span style="color:#d9534f;font-weight:bold;margin-left:10px">[FALTOU]</span>' : ''}
-                <br> ${r.diaTextoVisual} às ${r.hora} | <i>${esc(r.servicoNome)}</i>
+                <br> ${r.diaTextoVisual} às ${r.hora} | <i>${esc(r.servicoNome)}</i>${fidTags(r)}
                 <br><small> ${esc(r.clienteTelemovel)}${r.clienteEmail && r.clienteEmail !== 'N/A' ? ' · ' + esc(r.clienteEmail) : ''}${r.clienteNif && r.clienteNif !== 'N/A' && r.clienteNif !== 'Consumidor Final' ? ' · NIF ' + esc(r.clienteNif) : ''}</small>
                 ${A.telValido(r.clienteTelemovel) ? `<br><button class="btn-whatsapp" data-wa="${r.id}"> Enviar Confirmação</button>` : ''}</span>
                 <div style="display:flex;flex-direction:column;gap:6px;">

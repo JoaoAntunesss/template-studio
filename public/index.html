@@ -509,9 +509,9 @@ footer a{text-decoration:none}
     <div class="sum"><span class="ic" id="sum-ic"></span><div><b id="sum-serv"></b><small id="modalInfo"></small><small id="sum-prof" style="display:block"></small></div><span class="pr" id="modalPrecoTotal"></span></div>
     <div class="field"><label for="clienteNome">Nome</label><input id="clienteNome" maxlength="80" autocomplete="name" placeholder="O seu nome"></div>
     <div class="field"><label for="clienteTelemovel">Telemóvel (WhatsApp)</label><input id="clienteTelemovel" type="tel" maxlength="20" autocomplete="tel" placeholder="9xx xxx xxx"></div>
+    <div class="field" id="f-amiga" style="display:none"><label for="codigoAmiga">Código de amiga <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="codigoAmiga" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: MARIA-7K2Q" style="text-transform:uppercase"><small class="fid-ok" id="amiga-ok" aria-live="polite"></small></div>
     <div class="field"><label for="clienteEmail">Email <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="clienteEmail" type="email" maxlength="120" autocomplete="email" placeholder="para receber a confirmação"></div>
     <div class="field" id="f-nif"><label for="clienteNif">NIF <span style="font-weight:400;color:var(--muted)">(opcional, para fatura)</span></label><input id="clienteNif" maxlength="12" inputmode="numeric"></div>
-    <div class="field" id="f-amiga" style="display:none"><label for="codigoAmiga">Código de amiga <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="codigoAmiga" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: MARIA-7K2Q" style="text-transform:uppercase"><small class="fid-ok" id="amiga-ok" aria-live="polite"></small></div>
     <div class="field" id="f-desc" style="display:none"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Os seus descontos</span><div class="pays" id="descs"></div></div>
     <div class="field"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Pagamento no dia</span><div class="pays" id="pays"></div></div>
     <div class="field consent"><label><input type="checkbox" id="rgpd"> Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</label></div>
@@ -950,11 +950,12 @@ footer a{text-decoration:none}
     }
     function render(antes) {
       if (!meu) return;
-      const c = cartao || vazio(), n = Math.min(c.carimbos || 0, FV - 1), cheio = (c.gratis || 0) > 0;
+      const c = cartao || vazio(), cheio = (c.gratis || 0) > 0, n = cheio && !c.carimbos ? FV - 1 : Math.min(c.carimbos || 0, FV - 1); // cartão completo: mostra-o cheio até usar a grátis
       const nome = (lsGet(KCOD + '-nome') || '').split(' ')[0];
       let bolas = '';
-      for (let i = 0; i < FV - 1; i++) bolas += `<i class="${i < n ? 'on' : ''}${antes && i === n - 1 && (antes.carimbos || 0) < n ? ' pop' : ''}" aria-hidden="true"></i>`;
-      bolas += `<i class="gratis${cheio ? ' on' : ''}" aria-hidden="true">GRÁTIS</i>`;
+      const nAntes = antes ? ((antes.gratis || 0) > 0 && !antes.carimbos ? FV - 1 : Math.min(antes.carimbos || 0, FV - 1)) : n;
+      for (let i = 0; i < FV - 1; i++) bolas += `<i class="${i < n ? 'on' : ''}${i < n && i >= nAntes ? ' pop' : ''}" aria-hidden="true"></i>`;
+      bolas += `<i class="gratis${cheio ? ' on' : ''}${cheio && antes && !((antes.gratis || 0) > 0) ? ' pop' : ''}" aria-hidden="true">GRÁTIS</i>`;
       const falta = FV - 1 - n;
       $('ct-cartao').innerHTML = `<div class="top"><b>${esc(L.nome)}</b><small>${esc(nome ? nome.toUpperCase() : 'CARTÃO DE CLIENTE')}</small></div>
         <div class="carimbos" role="img" aria-label="${n} de ${FV - 1} carimbos">${bolas}</div>

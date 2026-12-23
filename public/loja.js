@@ -45,7 +45,7 @@ window.LOJA = {
   fotoLoja: "img/loja.svg",
 
   galeria: [
-    { src: "img/g1.svg", alt: "Unhas de gel" },
+    { src: "img/vernizes.webp", alt: "Cores de verniz" },
     { src: "img/g2.svg", alt: "Lifting de pestanas" },
     { src: "img/g3.svg", alt: "Massagem" },
     { src: "img/g4.svg", alt: "Design de sobrancelhas" },
@@ -68,6 +68,8 @@ window.LOJA = {
   // ---------- Agenda ----------
   agenda: {
     intervaloMin: 30, // tamanho de cada bloco da agenda
+    fecharFeriados: true, // fecha sozinho nos feriados nacionais (incluindo Sexta-feira Santa, Páscoa e Corpo de Deus)
+    abreFeriados: [], // feriados em que abre na mesma, mês-dia, ex.: ["12-08"]
     // Horas de abertura por dia. Vários intervalos = pausa de almoço.
     // null = fechado. Formato: [["abre","fecha"], ...]
     horario: {

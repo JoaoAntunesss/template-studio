@@ -24,10 +24,30 @@
   const HORAS = [];
   for (let t = mn; t + INT <= mx; t += INT) HORAS.push(fmtH(t));
 
+  // Feriados nacionais (só se L.agenda.fecharFeriados): dias fixos e os que dependem da Páscoa.
+  // L.agenda.abreFeriados = ['12-08'] abre mesmo assim nesses dias (mês-dia).
+  const _pascoa = {};
+  function pascoa(a) {
+    if (_pascoa[a]) return _pascoa[a];
+    const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+    const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), j = (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7;
+    const l = i - j, m = 3 + Math.floor((l + 40) / 44);
+    return (_pascoa[a] = new Date(a, m - 1, l + 28 - 31 * Math.floor(m / 4)));
+  }
+  const FIXOS = ['01-01', '04-25', '05-01', '06-10', '08-15', '10-05', '11-01', '12-01', '12-08', '12-25'];
+  function feriado(date) {
+    if (!L.agenda.fecharFeriados) return false;
+    const md = String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    if ((L.agenda.abreFeriados || []).includes(md)) return false;
+    if (FIXOS.includes(md)) return true;
+    const p = pascoa(date.getFullYear());
+    return [-2, 0, 60].some(n => { const x = new Date(p); x.setDate(x.getDate() + n); return x.getMonth() === date.getMonth() && x.getDate() === date.getDate(); });
+  }
+
   // aberto(data, hora) = horário do salão; aberto(data, hora, idProfissional) = horário dessa pessoa
   function aberto(date, hora, pid) {
     const r = horarioDe(pid ? prof(pid) : null)[DIAS[date.getDay()]];
-    if (!r) return false;
+    if (!r || feriado(date)) return false;
     const t = hm(hora);
     return r.some(([a, b]) => t >= hm(a) && t + INT <= hm(b));
   }
@@ -105,7 +125,7 @@
 
   // ---- Imitação mínima da Realtime Database (só para demonstração) ----
   function demoDB() {
-    const KEY = 'demo-db-v2-' + L.id;
+    const KEY = 'demo-db-v3-' + L.id;
     let tree = null;
     try { tree = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!tree) tree = semente();
@@ -202,13 +222,13 @@
       admins: { demo: true },
       staff: Object.fromEntries(EQUIPA.map(p => ['demo-' + p.id, { id: p.id, email: p.id + '@exemplo.pt' }])),
       convites: Object.fromEntries(EQUIPA.map(p => [(p.id + '@exemplo,pt'), p.id])),
-      config: { noticiasBarra: L.noticiaInicial || '', campanha: { texto: '🌸 Campanha de Primavera', desconto: 10, servicoAlvo: L.servicos[0].nome } }
+      config: { noticiasBarra: L.noticiaInicial || '', campanha: { texto: 'Campanha de ' + ['Inverno', 'Inverno', 'Primavera', 'Primavera', 'Primavera', 'Verão', 'Verão', 'Verão', 'Outono', 'Outono', 'Outono', 'Inverno'][new Date().getMonth()], desconto: 10, servicoAlvo: L.servicos[0].nome } }
     };
   }
 
   window.APP = {
     L, DEMO, HORAS, INT, DIAS_NOME, MESES, EQUIPA, MODO_EQUIPA, prof, fazServico, ocupadoEm, chaveOcup, mapaBloqueios, bloqueado,
-    aberto, blocosDe, iso, isoParaData, visual, segunda, esc, eur, duracao, tpl, telInt, telValido, slotsDe, aplicarTema, iniciar,
+    aberto, feriado, blocosDe, iso, isoParaData, visual, segunda, esc, eur, duracao, tpl, telInt, telValido, slotsDe, aplicarTema, iniciar,
     get db() { return _db; }, get auth() { return _auth; }
   };
 })();

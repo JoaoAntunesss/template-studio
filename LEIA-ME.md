@@ -45,6 +45,9 @@ Se não definires `MAIL_USER`/`MAIL_PASS`, o email é simplesmente ignorado — 
 
 **Painel:** faturação limpa por mês, nº de marcações, serviço mais popular, gráficos mensal e semanal, CRM de clientes (pesquisa, ordenação, exportar Excel), agenda semanal com nomes, confirmações WhatsApp pendentes (individual ou todas), marcações manuais múltiplas com repetição (semanal/quinzenal/mensal) e pesquisa automática da cliente pelo telemóvel, vouchers (ex.: Odisseias) com valor líquido, alterar/repor preços, bloquear dias ou horas, barra de notícias, campanhas, lista de marcações com Pago / Faltou / Eliminar.
 
+## Feriados
+Em `loja.js > agenda`, `fecharFeriados: true` fecha sozinho os feriados nacionais. Para abrir em algum, junta-o a `abreFeriados`, por exemplo `["12-08"]`. Os feriados municipais bloqueiam-se no painel. Lojas antigas sem esta opção ficam como estavam.
+
 ## Segurança (diferente do site antigo)
 - Painel protegido por **Firebase Auth** + lista `admins` nas regras — não há palavra-passe no código.
 - Os dados das clientes (`reservas`) **só são lidos pela dona**. O site público só vê `ocupacao` (que horas estão ocupadas, sem nomes).

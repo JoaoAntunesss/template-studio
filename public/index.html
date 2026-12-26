@@ -355,6 +355,13 @@ footer a{text-decoration:none}
 ::view-transition-old(root){animation:vt-sai .16s ease both}
 ::view-transition-new(root){animation:vt-entra .36s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* foto de exemplo em cada serviço (campo "foto" em loja.js); sem foto fica o ícone */
+.com-fotos .srv{overflow:hidden;padding-top:0}
+.com-fotos .srv .ft,.com-fotos .srv .ic{width:calc(100% + 52px);height:auto;aspect-ratio:4/3;margin:0 -26px 16px;border-radius:0;flex:none}
+.com-fotos .srv .ft{display:block;object-fit:cover;max-width:none;transition:transform .6s var(--ease)}.com-fotos .srv:hover .ft{transform:scale(1.04)}
+.com-fotos .srv .ic svg{width:40px;height:40px;opacity:.75}
+@media (max-width:640px){.com-fotos .srv,.com-fotos .srv.promo{grid-template-columns:60px minmax(0,1fr) auto;padding:12px 14px}.com-fotos .srv .ft,.com-fotos .srv .ic{display:grid;width:60px;height:60px;aspect-ratio:1;margin:0;border-radius:14px;grid-column:1;grid-row:1/span 2}.com-fotos .srv .ft{display:block}.com-fotos .srv .ic svg{width:24px;height:24px}.com-fotos .srv h3,.com-fotos .srv .dur,.com-fotos .srv.promo .dur,.com-fotos .srv .badge{grid-column:2}.com-fotos .srv .foot{grid-column:3}.com-fotos .srv:hover .ft{transform:none}}
+@media (prefers-reduced-motion:reduce){.com-fotos .srv .ft{transition:none}}
 </style>
 </head>
 <body>
@@ -707,10 +714,10 @@ footer a{text-decoration:none}
   $('tabs').addEventListener('scroll', e => { const t = e.target; t.parentElement.style.setProperty('--fade', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 ? 0 : 1); }, { passive: true });
   function renderServicos() {
     const lst = L.servicos.map((s, i) => ({ s, i, p: precoFinal(s) })).filter(x => catSel === 'Todos' || x.s.cat === catSel);
-    $('grid-srv').innerHTML = lst.map(({ s, i, p }, k) => `${catSel === 'Todos' && (!k || lst[k - 1].s.cat !== s.cat) ? `<h3 class="srv-cat">${esc(s.cat)}</h3>` : ''}
+    $('grid-srv').classList.toggle('com-fotos', L.servicos.some(s => s.foto)); $('grid-srv').innerHTML = lst.map(({ s, i, p }, k) => `${catSel === 'Todos' && (!k || lst[k - 1].s.cat !== s.cat) ? `<h3 class="srv-cat">${esc(s.cat)}</h3>` : ''}
       <article class="srv ${p.desc ? 'promo' : ''}" style="--i:${k}">
         ${p.desc ? `<span class="badge">-${campanha.desconto}%</span>` : ''}
-        <span class="ic">${iconFor(s.cat)}</span>
+        ${s.foto ? `<img class="ft" src="${esc(s.foto)}" alt="" loading="lazy"${s.fotoPos ? ` style="object-position:${esc(s.fotoPos)}"` : ''}>` : `<span class="ic">${iconFor(s.cat)}</span>`}
         <h3>${esc(s.nome)}</h3>
         <span class="dur">${A.duracao(A.blocosDe(s) * A.INT)}</span>
         <p>${esc(s.desc || '')}</p>
@@ -835,7 +842,7 @@ footer a{text-decoration:none}
     const pid = TEAM ? (profSel === '*' ? quem[hora] : profSel) : null;
     cel = { dIso, hora, pid };
     const s = L.servicos[servSel], d = A.isoParaData(dIso), p = pid && A.prof(pid);
-    $('sum-ic').innerHTML = p && p.foto ? `<img src="${esc(p.foto)}" alt="">` : iconFor(s.cat); $('sum-serv').textContent = s.nome;
+    $('sum-ic').innerHTML = p && p.foto || s.foto ? `<img src="${esc(p && p.foto || s.foto)}" alt="">` : iconFor(s.cat); $('sum-serv').textContent = s.nome;
     $('sum-prof').textContent = p ? 'com ' + p.nome : '';
     $('modalInfo').textContent = `${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })} às ${hora}`;
     $('modalPrecoTotal').textContent = eur(precoFinal(s).final);

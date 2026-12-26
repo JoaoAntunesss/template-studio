@@ -3,6 +3,8 @@
 Site público + painel de gestão + avisos no Telegram, tudo num só projeto Firebase por cliente.
 **Para cada loja nova só se muda `public/loja.js` e as imagens em `public/img/`.**
 
+Cada serviço em `loja.js` pode ter uma foto de exemplo: `foto: "img/gel.jpg"` e, se for preciso acertar o corte, `fotoPos: "50% 70%"`. Sem foto aparece o ícone.
+
 ## Ver a demonstração (sem Firebase)
 Com `firebase.apiKey` vazio em `loja.js`, o site corre em **modo demonstração** (loja "Studio Aurora" e clientes fictícios, guardados só no navegador):
 

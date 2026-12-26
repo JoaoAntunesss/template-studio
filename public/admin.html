@@ -181,7 +181,7 @@
         .tabela-agenda-n th.hoje{background:var(--ink)!important;color:#fff}.tabela-agenda-n th.hoje small{color:rgba(255,255,255,.7)!important}
         .tabela-agenda-n .bloco-admin-reservado{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent-color);color:var(--ink)}
         .tabela-agenda-n .bloco-admin-descanso{background:color-mix(in srgb,var(--ink) 3%,#fff);color:color-mix(in srgb,var(--ink) 38%,#fff);font-weight:500;font-size:.78rem}
-        .ag-dias{display:none}
+        .ag-dias,.so-tel{display:none}
         @media (max-width:768px){
           #admin-container{padding:14px 14px 104px}
           .admin-header{flex-direction:row;align-items:center;text-align:left;padding:18px;border-radius:22px}.admin-header .acoes{margin-left:auto}.admin-header .acoes a,.admin-header .acoes button{flex:none;height:40px;padding:0 14px;border-radius:999px}.admin-header .acoes .nova{order:9}
@@ -193,6 +193,7 @@
           .ag-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.ag-dias button{border:0;border-radius:14px;padding:8px 0;background:#fbf9fa;color:var(--muted);font:600 .68rem var(--font-text);cursor:pointer;transition:background .25s,color .25s}.ag-dias b{display:block;font-size:1.02rem;color:var(--ink);transition:color .25s}.ag-dias button[aria-pressed=true],.ag-dias button[aria-pressed=true] b{background:var(--ink);color:#fff}
           table.tabela-admin.tabela-agenda-n{min-width:0;font-size:.86rem}.tabela-agenda-n thead,.dica-deslizar{display:none!important}.tabela-agenda-n td:first-child{width:64px}
           .tabela-agenda-n[data-dia="0"] td:not(:first-child):not(:nth-child(2)),.tabela-agenda-n[data-dia="1"] td:not(:first-child):not(:nth-child(3)),.tabela-agenda-n[data-dia="2"] td:not(:first-child):not(:nth-child(4)),.tabela-agenda-n[data-dia="3"] td:not(:first-child):not(:nth-child(5)),.tabela-agenda-n[data-dia="4"] td:not(:first-child):not(:nth-child(6)),.tabela-agenda-n[data-dia="5"] td:not(:first-child):not(:nth-child(7)),.tabela-agenda-n[data-dia="6"] td:not(:first-child):not(:nth-child(8)){display:none}
+          .so-tel{display:block;color:var(--muted);font-size:.74rem}.so-tel b{color:#a82f25}
           table.tabela-crm{min-width:0}.tabela-crm th:nth-child(3),.tabela-crm td:nth-child(3),.tabela-crm th:nth-child(4),.tabela-crm td:nth-child(4){display:none}
           .btn-nav[data-sem],.btn-nav[data-mes]{font-size:0;width:42px;height:38px;padding:0}.btn-nav[data-sem]::before,.btn-nav[data-mes]::before{content:'\2192';font-size:1.05rem}.btn-nav[data-sem="-1"]::before,.btn-nav[data-mes="-1"]::before{content:'\2190'}
           .sec-titulo,.chart-card h3,.admin-card>h3,.agenda-admin-box h3{font-size:1.3rem!important}
@@ -912,7 +913,7 @@
     function renderCRM() {
         const tot = Math.ceil(clientesProc.length / POR_PAG) || 1; if (pagCRM > tot) pagCRM = tot;
         $('lista-clientes-body').innerHTML = clientesProc.slice((pagCRM - 1) * POR_PAG, pagCRM * POR_PAG).map(c =>
-            `<tr><td><strong>${esc(c.nome)}</strong></td><td>${esc(c.tel)}</td><td>${c.total}</td><td style="color:${c.faltas > 0 ? '#d9534f' : '#5cb85c'};font-weight:bold">${c.faltas}</td><td>${c.ultima ? A.visual(c.ultima) : '-'}</td><td style="color:var(--accent-dark);font-weight:bold">${A.eur(c.gasto)}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Sem clientes.</td></tr>';
+            `<tr><td><strong>${esc(c.nome)}</strong><small class="so-tel">${c.total} ${c.total === 1 ? 'marcação' : 'marcações'}${c.faltas ? ` · <b>${c.faltas} ${c.faltas === 1 ? 'falta' : 'faltas'}</b>` : ''}</small></td><td>${esc(c.tel)}</td><td>${c.total}</td><td style="color:${c.faltas > 0 ? '#d9534f' : '#5cb85c'};font-weight:bold">${c.faltas}</td><td>${c.ultima ? A.visual(c.ultima) : '-'}</td><td style="color:var(--accent-dark);font-weight:bold">${A.eur(c.gasto)}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Sem clientes.</td></tr>';
         paginacao('paginacao-crm', pagCRM, tot, p => { pagCRM = p; renderCRM(); });
     }
     $('btn-export').onclick = () => {

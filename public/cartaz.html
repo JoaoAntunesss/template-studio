@@ -45,6 +45,13 @@ body{font-family:var(--ft,system-ui),sans-serif;background:#e9e6e3;color:var(--t
   .barra{display:none}
   .folha{box-shadow:none}
 }
+/* Passagem suave entre páginas (e nada disto para quem pede menos movimento) */
+@view-transition{navigation:auto}
+@keyframes vt-sai{to{opacity:0}}
+@keyframes vt-entra{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root){animation:vt-sai .16s ease both}
+::view-transition-new(root){animation:vt-entra .36s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>

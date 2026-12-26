@@ -19,6 +19,13 @@ h2{font-size:1.2rem;margin:2rem 0 .3rem}
 p,li{margin:.4rem 0}ul{padding-left:1.2rem}
 .back{display:inline-block;font-weight:700;text-decoration:none;margin-bottom:.8rem}
 .meta{color:var(--muted);font-size:.9rem}
+/* Passagem suave entre páginas (e nada disto para quem pede menos movimento) */
+@view-transition{navigation:auto}
+@keyframes vt-sai{to{opacity:0}}
+@keyframes vt-entra{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root){animation:vt-sai .16s ease both}
+::view-transition-new(root){animation:vt-entra .36s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>

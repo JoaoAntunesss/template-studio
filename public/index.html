@@ -346,6 +346,15 @@ footer a{text-decoration:none}
   .reveal{opacity:1;transform:none}
   #noticias-bar span{animation:none;padding-left:16px}
 }
+/* o destaque desliza de um botão para o outro */
+.tab{position:relative;isolation:isolate}.tab[aria-selected=true]{background:transparent;border-color:transparent}.tab[aria-selected=true]::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:var(--ink);z-index:-1}
+/* Passagem suave entre páginas (e nada disto para quem pede menos movimento) */
+@view-transition{navigation:auto}
+@keyframes vt-sai{to{opacity:0}}
+@keyframes vt-entra{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root){animation:vt-sai .16s ease both}
+::view-transition-new(root){animation:vt-entra .36s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -689,7 +698,12 @@ footer a{text-decoration:none}
   function renderTabs() {
     $('tabs').innerHTML = cats.map(c => `<button class="tab" role="tab" aria-selected="${c === catSel}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   }
-  $('tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; catSel = b.dataset.cat; renderTabs(); renderServicos(); };
+  $('tabs').onclick = e => {
+    const b = e.target.closest('[data-cat]'); if (!b || b.dataset.cat === catSel) return; const t = $('tabs'), sel = () => t.querySelector('[aria-selected=true]'), a = sel(), de = [a.offsetLeft, a.offsetWidth], sc = t.scrollLeft;
+    catSel = b.dataset.cat; renderTabs(); renderServicos(); t.scrollLeft = sc; const n = sel(), RMt = matchMedia('(prefers-reduced-motion:reduce)').matches; n.focus({ preventScroll: true });
+    if (!RMt && n.animate) try { n.animate([{ transform: `translateX(${de[0] - n.offsetLeft}px) scaleX(${de[1] / n.offsetWidth})`, transformOrigin: '0 50%' }, { transform: 'none', transformOrigin: '0 50%' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::before' }); } catch (e) {}
+    t.scrollTo({ left: Math.max(0, n.offsetLeft - t.offsetLeft - 60), behavior: RMt ? 'auto' : 'smooth' });
+  };
   $('tabs').addEventListener('scroll', e => { const t = e.target; t.parentElement.style.setProperty('--fade', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 ? 0 : 1); }, { passive: true });
   function renderServicos() {
     const lst = L.servicos.map((s, i) => ({ s, i, p: precoFinal(s) })).filter(x => catSel === 'Todos' || x.s.cat === catSel);

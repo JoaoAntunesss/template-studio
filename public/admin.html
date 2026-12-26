@@ -143,7 +143,69 @@
           .metrics-grid{grid-template-columns:1fr 1fr;gap:12px}.metrics-grid .metric-card:nth-child(1){grid-column:1/-1}.metric-card{padding:18px}.metric-card .valor{font-size:1.7rem}
           .admin-card,.agenda-admin-box,.chart-card{padding:18px}}
         @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-    </style>
+            /* Painel por abas */
+        @keyframes entra{from{opacity:0;transform:translateX(var(--dx,0));filter:blur(3px)}}
+        body[data-ver=hoje] [data-aba]:not([data-aba=hoje]),body[data-ver=agenda] [data-aba]:not([data-aba=agenda]),body[data-ver=marcacoes] [data-aba]:not([data-aba=marcacoes]),body[data-ver=clientes] [data-aba]:not([data-aba=clientes]),body[data-ver=contas] [data-aba]:not([data-aba=contas]),body[data-ver=site] [data-aba]:not([data-aba=site]){display:none!important}
+        #admin-container{max-width:1240px;padding-top:1.4rem}
+        [data-aba].metric-card,[data-aba].admin-card:not([style*="dashed"]),[data-aba].agenda-admin-box,[data-aba]>.metric-card,[data-aba]>.chart-card{animation:entra .38s cubic-bezier(.22,1,.36,1) both}
+        [data-aba]>:nth-child(2){animation-delay:.04s!important}[data-aba]>:nth-child(3){animation-delay:.08s!important}[data-aba]>:nth-child(4){animation-delay:.12s!important}
+        .admin-header{margin-bottom:14px;padding:20px 26px}.admin-header p::first-letter{text-transform:uppercase}
+        .admin-header .acoes .nova{background:#fff;color:var(--ink);font-weight:700}
+        .abas{position:sticky;top:10px;z-index:50;display:flex;gap:2px;padding:6px;margin-bottom:22px;border-radius:999px;background:color-mix(in srgb,#fff 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line),var(--sh)}
+        .abas button{position:relative;z-index:1;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 .92rem var(--font-text);cursor:pointer;transition:color .25s}
+        .abas button:hover{color:var(--ink)}.abas button[aria-selected=true]{color:#fff}.abas button:focus-visible{outline:2px solid var(--accent-color);outline-offset:2px}
+        .abas svg{width:19px;height:19px;flex:none}
+        .abas .pil{position:absolute;left:0;top:6px;height:44px;width:0;border-radius:999px;background:var(--ink);transition:transform .32s cubic-bezier(.22,1,.36,1),width .32s cubic-bezier(.22,1,.36,1)}
+        .hj-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.hj-kpi .metric-card{padding:18px 20px}.hj-kpi .metric-card::after{display:none}.hj-kpi .valor{font-size:1.9rem}
+        .hj-l{display:grid;grid-template-columns:74px 1fr auto;gap:4px 16px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}.hj-l:first-child{border-top:0}
+        .hj-l time{font:600 1.12rem var(--font-text);color:var(--ink);font-variant-numeric:tabular-nums}.hj-l time small{display:block;font:500 .74rem var(--font-text);color:var(--muted)}
+        .hj-l b{display:block;font-size:1.02rem}.hj-l span.s{color:var(--muted);font-size:.9rem}.hj-l .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+        .hj-l.pas time,.hj-l.pas>div:not(.ac){opacity:.6}.hj-l.prox{background:var(--soft);margin:0 -14px;padding:15px 14px;border-radius:16px;border-top-color:transparent}.hj-l.prox+.hj-l{border-top-color:transparent}
+        .hj-l .ag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--accent-dark);color:#fff;font-size:.7rem;font-weight:700;vertical-align:middle}
+        /* botões de ação mais calmos: a cor fica no texto */
+        .btn-small{background:#fbe8e6;color:#a82f25;font-family:var(--font-text)}
+        .btn-small[style*="#5cb85c"],.btn-small[style*="#28a745"],.btn-small[style*="#25D366"],.btn-whatsapp{background:#e2f5e8!important;color:#17693a!important}
+        .btn-small[style*="#f0ad4e"]{background:#fcf0dc!important;color:#8a5607!important}
+        .btn-small[style*="#8e44ad"]{background:#f2e7f7!important;color:#6d2f88!important}
+        .btn-small[style*="#999"],.btn-small[style*="#777"],.btn-add[style*="#999"],.btn-nav{background:color-mix(in srgb,var(--ink) 7%,#fff)!important;color:var(--ink)!important;box-shadow:none}
+        .btn-add[style*="#d9534f"]{background:#a82f25!important}.btn-add[style*="#5cb85c"]{background:#17693a!important}
+        [data-enviado]:empty::before{content:'\2713'}
+        .b-pago{background:#e2f5e8;color:#17693a}.b-apagar{background:color-mix(in srgb,var(--ink) 8%,#fff);color:var(--ink)}.b-voucher{background:#f2e7f7;color:#6d2f88}
+        .admin-card>h3,.admin-card .linha-titulo>h3{color:var(--ink)!important}
+        .admin-card[style*="solid"],.admin-card[style*="#25D366"]{box-shadow:0 1px 0 var(--line),var(--sh)!important}
+        .admin-card select[style*="2px"]{border:1.5px solid var(--line)!important}.linha-titulo[style*="border-bottom"]{border-bottom:0!important}
+        #lista-pendentes-whatsapp{border:0!important;padding:0!important}#lista-pendentes-whatsapp .item-pendente{border:0!important;background:#fbf9fa!important}
+        .admin-list-item{padding:16px 6px}.admin-list-item>div{flex-direction:row!important;flex-wrap:wrap;justify-content:flex-end}
+        .metric-card .valor{font-family:var(--font-text);font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.btn-add{font-family:var(--font-text)}
+        /* agenda */
+        .tabela-agenda-n th.hoje{background:var(--ink)!important;color:#fff}.tabela-agenda-n th.hoje small{color:rgba(255,255,255,.7)!important}
+        .tabela-agenda-n .bloco-admin-reservado{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent-color);color:var(--ink)}
+        .tabela-agenda-n .bloco-admin-descanso{background:color-mix(in srgb,var(--ink) 3%,#fff);color:color-mix(in srgb,var(--ink) 38%,#fff);font-weight:500;font-size:.78rem}
+        .ag-dias{display:none}
+        @media (max-width:768px){
+          #admin-container{padding:14px 14px 104px}
+          .admin-header{flex-direction:row;align-items:center;text-align:left;padding:18px;border-radius:22px}.admin-header .acoes{margin-left:auto}.admin-header .acoes a,.admin-header .acoes button{flex:none;height:40px;padding:0 14px;border-radius:999px}.admin-header .acoes .nova{order:9}
+          .abas{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;border-radius:24px;box-shadow:0 1px 0 var(--line),0 18px 40px -10px color-mix(in srgb,var(--ink) 45%,transparent)}
+          .abas button{flex-direction:column;gap:3px;height:52px;font-size:.66rem;border-radius:18px;padding:0;min-width:0}.abas .pil{height:52px;border-radius:18px}
+          .hj-kpi{grid-template-columns:1fr 1fr;gap:10px}.hj-kpi .metric-card{padding:15px 16px}.hj-kpi .metric-card:nth-child(1){grid-column:auto}.hj-kpi .valor{font-size:1.5rem}
+          .hj-l{grid-template-columns:62px 1fr}.hj-l .ac{grid-column:2;justify-content:flex-start;margin-top:6px}
+          .admin-list-item{flex-direction:column;align-items:stretch}.admin-list-item>div{justify-content:flex-start}
+          .ag-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.ag-dias button{border:0;border-radius:14px;padding:8px 0;background:#fbf9fa;color:var(--muted);font:600 .68rem var(--font-text);cursor:pointer;transition:background .25s,color .25s}.ag-dias b{display:block;font-size:1.02rem;color:var(--ink);transition:color .25s}.ag-dias button[aria-pressed=true],.ag-dias button[aria-pressed=true] b{background:var(--ink);color:#fff}
+          table.tabela-admin.tabela-agenda-n{min-width:0;font-size:.86rem}.tabela-agenda-n thead,.dica-deslizar{display:none!important}.tabela-agenda-n td:first-child{width:64px}
+          .tabela-agenda-n[data-dia="0"] td:not(:first-child):not(:nth-child(2)),.tabela-agenda-n[data-dia="1"] td:not(:first-child):not(:nth-child(3)),.tabela-agenda-n[data-dia="2"] td:not(:first-child):not(:nth-child(4)),.tabela-agenda-n[data-dia="3"] td:not(:first-child):not(:nth-child(5)),.tabela-agenda-n[data-dia="4"] td:not(:first-child):not(:nth-child(6)),.tabela-agenda-n[data-dia="5"] td:not(:first-child):not(:nth-child(7)),.tabela-agenda-n[data-dia="6"] td:not(:first-child):not(:nth-child(8)){display:none}
+          table.tabela-crm{min-width:0}.tabela-crm th:nth-child(3),.tabela-crm td:nth-child(3),.tabela-crm th:nth-child(4),.tabela-crm td:nth-child(4){display:none}
+          .btn-nav[data-sem],.btn-nav[data-mes]{font-size:0;width:42px;height:38px;padding:0}.btn-nav[data-sem]::before,.btn-nav[data-mes]::before{content:'\2192';font-size:1.05rem}.btn-nav[data-sem="-1"]::before,.btn-nav[data-mes="-1"]::before{content:'\2190'}
+          .sec-titulo,.chart-card h3,.admin-card>h3,.agenda-admin-box h3{font-size:1.3rem!important}
+        }
+
+/* Passagem suave entre páginas (e nada disto para quem pede menos movimento) */
+@view-transition{navigation:auto}
+@keyframes vt-sai{to{opacity:0}}
+@keyframes vt-entra{from{opacity:0;transform:translateY(10px)}}
+::view-transition-old(root){animation:vt-sai .16s ease both}
+::view-transition-new(root){animation:vt-entra .36s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
 </head>
 <body>
     <div id="demo-bar">Painel em modo demonstração (clientes fictícios). <button id="demo-reset">Repor dados de exemplo</button> · <a href="index.html">Ver o site</a></div>
@@ -165,38 +227,56 @@
         <div class="admin-header">
             <div>
                 <h2 id="painel-titulo"></h2>
-                <p style="font-size:0.85rem; color:#666;">Estatísticas, clientes, agenda, bloqueios e campanhas</p>
+                <p style="font-size:0.85rem; color:#666;" id="painel-data"></p>
             </div>
             <div class="acoes">
-                <a href="index.html">Ver Site</a>
+                <button id="btn-nova" class="nova">Nova marcação</button>
+                <a href="index.html">Ver site</a>
                 <button id="btn-sair">Sair</button>
             </div>
         </div>
 
-        <div class="linha-titulo so-dona">
-            <h3 class="sec-titulo" style="margin:0"> Resumo Financeiro</h3>
+        <nav class="abas" role="tablist" aria-label="Secções do painel"><i class="pil" aria-hidden="true"></i>
+            <button role="tab" data-ir="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg>Hoje</button>
+            <button role="tab" data-ir="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+            <button role="tab" data-ir="marcacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Marcações</button>
+            <button role="tab" data-ir="clientes" class="so-dona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.6-3.600 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c1.900.8 3.100 2.500 3.500 5.100"/></svg>Clientes</button>
+            <button role="tab" data-ir="contas" class="so-dona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Contas</button>
+            <button role="tab" data-ir="site" class="so-dona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3"/><path d="M3 9h18M6.500 6.800h.01M9 6.800h.01"/></svg>Site</button>
+        </nav>
+
+        <div class="hj-kpi" data-aba="hoje">
+            <div class="metric-card"><h4>Hoje</h4><div class="valor" id="hj-n">0</div></div>
+            <div class="metric-card so-dona"><h4>Previsto hoje</h4><div class="valor" id="hj-v">0 €</div></div>
+            <div class="metric-card"><h4>Esta semana</h4><div class="valor" id="hj-s">0</div></div>
+            <div class="metric-card"><h4>Por confirmar</h4><div class="valor" id="hj-c">0</div></div>
+        </div>
+        <div class="agenda-admin-box" data-aba="hoje"><h3 class="sec-titulo" id="hj-t">Marcações de hoje</h3><div id="hj-lista"></div></div>
+
+        <div class="linha-titulo so-dona" data-aba="contas">
+            <h3 class="sec-titulo" style="margin:0"> Contas do mês</h3>
             <div>
                 <button class="btn-small btn-nav" data-mes="-1">&#8592; Mês Anterior</button>
                 <span id="faturacao-mes-ano-texto" style="margin:0 15px; font-weight:bold; text-transform:uppercase;"></span>
                 <button class="btn-small btn-nav" data-mes="1">Próximo Mês &#8594;</button>
             </div>
         </div>
-        <div class="metrics-grid so-dona">
+        <div class="metrics-grid so-dona" data-aba="contas">
             <div class="metric-card"><h4>Faturação (Limpa)</h4><div class="valor" id="stat-faturacao">0,00 €</div></div>
             <div class="metric-card"><h4>Marcações do Mês</h4><div class="valor" id="stat-marcacoes">0</div></div>
             <div class="metric-card"><h4>Serviço Mais Popular</h4><div class="valor" id="stat-popular" style="font-size:1rem; margin-top:6px;">Nenhum</div></div>
         </div>
 
-        <div class="agenda-admin-box so-dona">
+        <div class="agenda-admin-box so-dona" data-aba="clientes">
             <div class="linha-titulo">
-                <h3 class="sec-titulo" style="margin:0"> Gestão de Clientes (CRM)</h3>
+                <h3 class="sec-titulo" style="margin:0"> Clientes</h3>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <input type="text" id="pesquisa-crm" class="search-bar" placeholder=" Pesquisar nome ou tel...">
                     <button class="btn-small" style="background:#28a745; padding:10px 14px;" id="btn-export"> Exportar Lista (Excel)</button>
                 </div>
             </div>
             <div class="tabela-container-admin">
-                <table class="tabela-admin">
+                <table class="tabela-admin tabela-crm">
                     <thead><tr>
                         <th class="th-sortable" data-sort="nome">Nome </th>
                         <th class="th-sortable" data-sort="tel">Telemóvel </th>
@@ -211,9 +291,9 @@
             </div>
         </div>
 
-        <div class="agenda-admin-box">
+        <div class="agenda-admin-box" data-aba="agenda">
             <div class="linha-titulo">
-                <h3 class="sec-titulo" style="margin:0"> Visão Geral da Agenda</h3>
+                <h3 class="sec-titulo" style="margin:0"> Agenda da semana</h3>
                 <div>
                     <select id="agenda-prof" class="so-equipa so-dona" style="width:auto;margin:0 10px 0 0;padding:8px 12px"></select>
                     <button class="btn-small btn-nav" data-sem="-1">&#8592; Semana Anterior</button>
@@ -221,12 +301,13 @@
                     <button class="btn-small btn-nav" data-sem="1">Próxima Semana &#8594;</button>
                 </div>
             </div>
+            <div class="ag-dias" id="ag-dias" role="group" aria-label="Dia"></div>
             <div class="tabela-container-admin">
-                <table class="tabela-admin"><thead><tr id="agenda-admin-thead-tr"></tr></thead><tbody id="agenda-admin-body"></tbody></table>
+                <table class="tabela-admin tabela-agenda-n"><thead><tr id="agenda-admin-thead-tr"></tr></thead><tbody id="agenda-admin-body"></tbody></table>
             </div>
         </div>
 
-        <div class="agenda-admin-box so-equipa so-dona" id="box-equipa">
+        <div class="agenda-admin-box so-equipa so-dona" id="box-equipa" data-aba="contas">
             <h3 class="sec-titulo"> Por colaboradora (mês selecionado)</h3>
             <div class="tabela-container-admin" style="margin-top:0"><table class="tabela-admin" style="min-width:520px"><thead><tr><th>Colaboradora</th><th>Marcações</th><th>Faltas</th><th>Faturação</th><th>Acesso ao painel</th></tr></thead><tbody id="equipa-body"></tbody></table></div>
             <h3 class="sec-titulo" style="margin-top:22px"> Acessos da equipa</h3>
@@ -234,23 +315,23 @@
             <div id="acessos"></div>
         </div>
 
-        <div class="charts-grid so-dona">
+        <div class="charts-grid so-dona" data-aba="contas">
             <div class="chart-card"><h3>Faturação Mensal (€)</h3><canvas id="graficoMensal"></canvas></div>
             <div class="chart-card"><h3>Faturação Semanal (€)</h3><canvas id="graficoSemanal"></canvas></div>
         </div>
 
         <div class="admin-grid">
-            <div class="admin-card" style="background:#f0fff4; border:1px solid #25D366; grid-column:1 / -1;">
+            <div data-aba="hoje" class="admin-card" style="background:#f0fff4; border:1px solid #25D366; grid-column:1 / -1;">
                 <div class="linha-titulo" style="border-bottom:1px solid #c3e6cb; padding-bottom:8px;">
-                    <h3 style="color:#1ebe5d;"> Aguardam Confirmação (WhatsApp)</h3>
+                    <h3 style="color:#1ebe5d;"> Por confirmar no WhatsApp</h3>
                     <button class="btn-small" style="background:#25D366;" id="btn-todos-enviados">Marcar todos como enviados </button>
                 </div>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Clientes que marcaram e ainda não receberam a mensagem de confirmação (de hoje em diante).</p>
                 <div id="lista-pendentes-whatsapp" style="max-height:250px; overflow-y:auto; background:#fff; border-radius:6px; padding:10px; border:1px solid #e2e8f0;"></div>
             </div>
 
-            <div class="admin-card" style="border:1px solid var(--accent-color); grid-column:1 / -1;">
-                <h3 style="color:var(--accent-dark);"> Inserir Várias Marcações Manuais</h3>
+            <div data-aba="marcacoes" class="admin-card" style="border:1px solid var(--accent-color); grid-column:1 / -1;">
+                <h3 style="color:var(--accent-dark);"> Nova marcação</h3>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Preencha a cliente e vá adicionando os serviços à lista. No fim, clique em "Gravar Tudo".</p>
                 <div class="grid-3">
                     <div class="sub-box">
@@ -286,7 +367,7 @@
                                 </select></div>
                             <div><label style="color:var(--accent-dark)">Pagamento</label>
                                 <select id="manual-estado-pagamento" style="border:2px solid var(--accent-color);">
-                                    <option value="A Pagar no Dia">⏳ A Pagar no Dia</option>
+                                    <option value="A Pagar no Dia">A Pagar no Dia</option>
                                     <option value="Já Pago">Já Pago (Antecipado)</option>
                                 </select></div>
                         </div>
@@ -300,14 +381,14 @@
                 </div>
             </div>
 
-            <div class="admin-card so-dona" id="card-vouchers" style="border:1px solid #8e44ad;">
+            <div data-aba="marcacoes" class="admin-card so-dona" id="card-vouchers" style="border:1px solid #8e44ad;">
                 <h3 style="color:#8e44ad;" id="titulo-vouchers"></h3>
                 <p style="font-size:0.8rem; color:#666; margin-bottom:10px;">Insira o valor LIMPO que recebeu da plataforma para entrar nos gráficos de faturação.</p>
                 <div id="admin-lista-vouchers" style="max-height:250px; overflow-y:auto;"></div>
             </div>
 
-            <div class="admin-card so-dona">
-                <h3 style="color:var(--accent-dark);"> Alterar Preço Fixo</h3>
+            <div data-aba="site" class="admin-card so-dona">
+                <h3 style="color:var(--accent-dark);"> Mudar um preço</h3>
                 <label>Serviço a alterar</label>
                 <select id="admin-select-servico"></select>
                 <label>Novo preço base (€)</label>
@@ -318,8 +399,8 @@
                 </div>
             </div>
 
-            <div class="admin-card" style="background:#fff8f8; border:1px solid #d9534f;">
-                <h3 style="color:#d9534f;"> Bloquear Agenda</h3>
+            <div data-aba="agenda" class="admin-card" style="background:#fff8f8; border:1px solid #d9534f;">
+                <h3 style="color:#d9534f;">Bloquear um dia ou hora</h3>
                 <label>Data a bloquear</label>
                 <input type="date" id="admin-bloqueio-data">
                 <div class="so-equipa so-dona"><label>Quem</label><select id="admin-bloqueio-prof"></select></div>
@@ -330,7 +411,7 @@
                 <button class="btn-add" style="margin-top:5px; background:#d9534f;" id="btn-bloquear">Bloquear na Agenda</button>
             </div>
 
-            <div class="admin-card so-dona" id="card-avaliacoes" style="grid-column:1 / -1; border:1px solid #E8B400;">
+            <div data-aba="clientes" class="admin-card so-dona" id="card-avaliacoes" style="grid-column:1 / -1; border:1px solid #E8B400;">
                 <div class="linha-titulo"><h3 style="color:#9a7500;">Avaliações das clientes</h3><span id="aval-resumo" style="font-size:.85rem;color:#666"></span></div>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:12px;">Depois da visita, envie o pedido de avaliação por WhatsApp. A cliente avalia no site e a avaliação só aparece depois de a aprovar aqui.</p>
                 <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
@@ -340,7 +421,7 @@
                 </div>
             </div>
 
-            <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
+            <div data-aba="site" class="admin-card so-dona" style="border:1px solid var(--accent-color);">
                 <h3 style="color:var(--accent-dark);">Link de marcações para o Instagram</h3>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">Ponha este link na bio do Instagram (Editar perfil, Links). Quem toca nele vai direto para as marcações, como o link do WhatsApp vai direto para as mensagens.</p>
                 <input type="text" id="link-bio" readonly style="font-family:monospace;font-size:.85rem">
@@ -350,14 +431,14 @@
                 </div>
             </div>
 
-            <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
+            <div data-aba="site" class="admin-card so-dona" style="border:1px solid var(--accent-color);">
                 <h3 style="color:var(--accent-dark);"> App e QR para o balcão</h3>
                 <p style="font-size:0.85rem; color:#666; margin-bottom:10px;">Imprima um cartaz com o código QR. Quem o lê abre o site e vê logo como instalar a app no telemóvel.</p>
                 <a class="btn-add" style="margin-top:0; display:inline-block; text-align:center; text-decoration:none;" href="cartaz.html">Abrir o cartaz para imprimir</a>
             </div>
 
-            <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
-                <h3 style="color:var(--accent-dark);"> Barra de Notícias</h3>
+            <div data-aba="site" class="admin-card so-dona" style="border:1px solid var(--accent-color);">
+                <h3 style="color:var(--accent-dark);"> Barra de notícias</h3>
                 <textarea id="admin-noticias-texto" placeholder="Mensagem em destaque no topo do site" rows="3" style="resize:vertical;"></textarea>
                 <div style="display:flex; gap:10px;">
                     <button class="btn-add" style="margin-top:0;" id="btn-noticia">Atualizar</button>
@@ -365,8 +446,8 @@
                 </div>
             </div>
 
-            <div class="admin-card so-dona" style="border:1px solid var(--accent-color);">
-                <h3 style="color:var(--accent-dark);">Campanhas & Descontos</h3>
+            <div data-aba="site" class="admin-card so-dona" style="border:1px solid var(--accent-color);">
+                <h3 style="color:var(--accent-dark);">Campanhas e descontos</h3>
                 <input type="text" id="admin-campanha-texto" placeholder="Título da promoção">
                 <select id="admin-campanha-servico"></select>
                 <input type="number" id="admin-desconto-percentual" placeholder="Desconto (%)" min="0" max="100">
@@ -376,21 +457,21 @@
                 </div>
             </div>
 
-            <div class="admin-card">
-                <h3 style="color:#d9534f;">Dias Fechados / Férias</h3>
+            <div data-aba="agenda" class="admin-card">
+                <h3 style="color:#d9534f;">Dias fechados e férias</h3>
                 <div id="admin-lista-bloqueios" style="max-height:200px; overflow-y:auto;"></div>
             </div>
 
-            <div class="admin-card" style="grid-column:1 / -1;">
+            <div data-aba="marcacoes" class="admin-card" style="grid-column:1 / -1;">
                 <div class="linha-titulo">
-                    <h3 style="color:var(--accent-dark);">Lista de Marcações e Ações</h3>
+                    <h3 style="color:var(--accent-dark);">Todas as marcações</h3>
                     <input type="text" id="pesquisa-reservas" class="search-bar" placeholder=" Pesquisar nome, serviço, data ou tel...">
                 </div>
                 <div id="admin-lista-reservas"></div>
                 <div id="paginacao-reservas"></div>
             </div>
 
-            <div class="admin-card so-dona" style="grid-column:1 / -1; background:transparent; border:1px dashed #ccc;">
+            <div data-aba="site" class="admin-card so-dona" style="grid-column:1 / -1; background:transparent; border:1px dashed #ccc;">
                 <h3 style="color:#888; font-size:1rem;"> Manutenção</h3>
                 <p style="font-size:0.8rem; color:#777; margin-bottom:8px;">Reconstrói a agenda pública (horários ocupados) a partir das marcações. Útil depois de importar dados antigos.</p>
                 <button class="btn-small" style="background:#777;" id="btn-reconstruir">Reconstruir ocupação</button>
@@ -414,7 +495,7 @@
     // ---------- Textos a partir de loja.js ----------
     document.title = `Painel ${L.admin.nome} | ${L.nome}`;
     $('login-titulo').textContent = L.admin.titulo;
-    $('painel-titulo').textContent = `Painel de Gestão ${L.nome} `;
+    { const h = new Date().getHours(); $('painel-titulo').textContent = `${h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite'}, ${L.admin.nome}`; $('painel-data').textContent = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }); }
     document.querySelectorAll('.nome-loja').forEach(e => e.textContent = L.nome);
     $('ano-footer').textContent = new Date().getFullYear();
     if (L.suporteUrl) { const c = $('creditos'); c.insertAdjacentHTML('beforebegin', `<div style="margin-top:8px"><a href="${esc(L.suporteUrl)}" target="_blank" rel="noopener" style="color:inherit">Precisa de ajuda? Pedir suporte</a></div>`); }
@@ -482,6 +563,7 @@
             PAPEL = p;
             if (!p.admin) {
                 document.body.classList.add('colaboradora');
+                if (!['hoje', 'agenda', 'marcacoes'].includes(document.body.dataset.ver)) abrirAba('hoje');
                 $('painel-titulo').textContent = `Olá, ${nomeProf(p.prof)}`;
                 document.querySelector('.admin-header p').textContent = 'A sua agenda e as suas marcações';
             }
@@ -511,7 +593,7 @@
         qRes.on('value', s => {
             const v = s.val() || {}; reservasDB = Object.keys(v).map(id => ({ id, ...v[id] }));
             reservasDB.sort((a, b) => ((a.dataExata || '') + a.hora).localeCompare((b.dataExata || '') + b.hora));
-            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa(); renderAvaliacoes();
+            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa(); renderAvaliacoes(); renderHoje();
         });
         if (TEAM && PAPEL.admin) {
             db.ref('staff').on('value', s => { staffDB = s.val() || {}; renderEquipa(); });
@@ -717,7 +799,7 @@
     function renderAgenda() {
         $('admin-mes-ano-texto').textContent = `${A.MESES[semanaAdmin.getMonth()]} ${semanaAdmin.getFullYear()}`;
         const dias = [...Array(7)].map((_, i) => { const d = new Date(semanaAdmin); d.setDate(d.getDate() + i); return d; });
-        $('agenda-admin-thead-tr').innerHTML = '<th style="width:70px">Hora</th>' + dias.map(d => `<th>${A.DIAS_NOME[d.getDay()]}<br><small style="font-size:0.7rem;color:#888">${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}</small></th>`).join('');
+        $('agenda-admin-thead-tr').innerHTML = '<th style="width:70px">Hora</th>' + dias.map(d => `<th${A.iso(d) === A.iso(new Date()) ? ' class="hoje"' : ''}>${A.DIAS_NOME[d.getDay()]}<br><small style="font-size:0.7rem;color:#888">${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}</small></th>`).join('');
         const oc = mapaOcupacao(), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
         // Equipa: "Todas" mostra todas lado a lado; ou só uma pessoa (a colaboradora vê sempre só a sua)
         const filtro = TEAM ? (PAPEL.admin ? ($('agenda-prof').value || '*') : PAPEL.prof) : null;
@@ -736,6 +818,7 @@
             if (mot.length === abertos.length) return `<td class="bloco-admin-descanso">${esc(mot[0])}</td>`;
             return '<td style="color:#aaa">Livre</td>';
         }).join('')}</tr>`).join('');
+        diasAgenda(dias);
     }
 
     // ---------- Bloqueios, notícias, campanhas, preços ----------
@@ -913,6 +996,42 @@
         gMensal = new Chart($('graficoMensal'), { type: 'bar', data: { labels: lbM.length ? lbM : ['Sem dados'], datasets: [{ data: km.length ? km.map(k => m[k]) : [0], backgroundColor: cor, borderRadius: 4 }] }, options: opt });
         gSemanal = new Chart($('graficoSemanal'), { type: 'line', data: { labels: lbS.length ? lbS : ['Sem dados'], datasets: [{ data: ks.length ? ks.map(k => s[k]) : [0], borderColor: cor2, backgroundColor: cor2 + '33', fill: true, tension: 0.3 }] }, options: opt });
     }
+
+    // ---------- Hoje ----------
+    function renderHoje() {
+        const ag = new Date(), hj = A.iso(ag), hm = String(ag.getHours()).padStart(2, '0') + ':' + String(ag.getMinutes()).padStart(2, '0');
+        const ok = reservasDB.filter(r => r.status !== 'noshow' && r.dataExata), l = ok.filter(r => r.dataExata === hj), seg = A.segunda(ag), dom = new Date(seg); dom.setDate(dom.getDate() + 6);
+        const a = A.iso(seg), b = A.iso(dom), valor = r => isVoucher(r.estadoPagamento) ? 0 : isVoucherPago(r.estadoPagamento) ? parseFloat(r.precoLimpo) || 0 : r.preco || 0;
+        $('hj-n').textContent = l.length; $('hj-v').textContent = A.eur(l.reduce((t, r) => t + valor(r), 0)); $('hj-s').textContent = ok.filter(r => r.dataExata >= a && r.dataExata <= b).length; $('hj-c').textContent = pendentesWA().length;
+        const v = l.length ? l : ok.filter(r => r.dataExata > hj).slice(0, 6), prox = v.find(r => r.dataExata > hj || r.hora >= hm);
+        $('hj-t').textContent = l.length ? 'Marcações de hoje' : v.length ? 'Hoje está livre. A seguir:' : 'Marcações de hoje';
+        $('hj-lista').innerHTML = v.map(r => { const pas = r.dataExata === hj && r.hora < hm && r !== prox, e = r.estadoPagamento, pagar = e !== 'Já Pago' && !isVoucher(e) && !isVoucherPago(e);
+            return `<div class="hj-l ${pas ? 'pas' : ''} ${r === prox ? 'prox' : ''}"><time>${r.hora}${r.dataExata !== hj ? `<small>${esc(r.diaTextoVisual)}</small>` : ''}</time><div><b>${esc(r.clienteNome)}${pillProf(r.prof)}${r === prox ? '<span class="ag">A seguir</span>' : ''}</b><span class="s">${esc(r.servicoNome)} · ${A.eur(r.preco)}</span> ${badgePag(e)}</div><div class="ac">${pagar ? `<button class="btn-small" style="background:#5cb85c" data-pago="${r.id}">Pago</button>` : ''}${A.telValido(r.clienteTelemovel) ? `<button class="btn-small" style="background:#999" data-wa="${r.id}">WhatsApp</button>` : ''}${r.dataExata === hj ? `<button class="btn-small" style="background:#f0ad4e" data-falta="${r.id}">Faltou</button>` : ''}</div></div>`; }).join('') || '<p class="vazio">Ainda não há marcações. As novas aparecem aqui.</p>';
+    }
+
+    // ---------- Abas ----------
+    const ABAS = document.querySelector('.abas'), CH = 'painel-aba-' + L.id;
+    const visiveis = () => [...ABAS.querySelectorAll('[data-ir]')].filter(b => b.offsetParent);
+    function pilula(anima) { const b = ABAS.querySelector('[aria-selected=true]'), p = ABAS.querySelector('.pil'); if (!b) return; if (!anima) p.style.transition = 'none'; p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft}px)`; if (!anima) { void p.offsetWidth; p.style.transition = ''; } }
+    function abrirAba(n, foco) {
+        const bs = [...ABAS.querySelectorAll('[data-ir]')], de = bs.findIndex(b => b.dataset.ir === document.body.dataset.ver), pa = bs.findIndex(b => b.dataset.ir === n);
+        document.body.style.setProperty('--dx', de < 0 || de === pa ? '0px' : pa > de ? '18px' : '-18px'); document.body.dataset.ver = n;
+        bs.forEach(b => { const s = b.dataset.ir === n; b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; if (s && foco) b.focus(); });
+        pilula(de >= 0); if (de >= 0 && de !== pa && scrollY > ABAS.offsetTop) scrollTo(0, 0); try { sessionStorage.setItem(CH, n); } catch (e) {}
+    }
+    ABAS.onclick = e => { const b = e.target.closest('[data-ir]'); if (b) abrirAba(b.dataset.ir); };
+    ABAS.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const v = visiveis(), i = v.findIndex(b => b.dataset.ir === document.body.dataset.ver); abrirAba(v[(i + d + v.length) % v.length].dataset.ir, true); };
+    new ResizeObserver(() => pilula(false)).observe(ABAS);
+    $('btn-nova').onclick = () => { abrirAba('marcacoes'); $('manual-telemovel').focus(); };
+    { let n = 'hoje'; try { n = sessionStorage.getItem(CH) || n; } catch (e) {} abrirAba(ABAS.querySelector(`[data-ir="${n}"]`) ? n : 'hoje'); }
+
+    // ---------- Agenda no telemóvel: um dia de cada vez ----------
+    let agSem = '';
+    function diasAgenda(dias) {
+        const t = $('agenda-admin-body').closest('table'), hj = A.iso(new Date()), k = A.iso(dias[0]); if (k !== agSem) { agSem = k; t.dataset.dia = Math.max(0, dias.findIndex(d => A.iso(d) === hj)); }
+        $('ag-dias').innerHTML = dias.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="${String(i) === t.dataset.dia}">${A.DIAS_NOME[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b></button>`).join('');
+    }
+    $('ag-dias').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; $('agenda-admin-body').closest('table').dataset.dia = b.dataset.i; $('ag-dias').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
 })();
 </script>
 </body>

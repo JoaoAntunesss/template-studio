@@ -162,6 +162,9 @@
         .hj-l b{display:block;font-size:1.02rem}.hj-l span.s{color:var(--muted);font-size:.9rem}.hj-l .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
         .hj-l.pas time,.hj-l.pas>div:not(.ac){opacity:.6}.hj-l.prox{background:var(--soft);margin:0 -14px;padding:15px 14px;border-radius:16px;border-top-color:transparent}.hj-l.prox+.hj-l{border-top-color:transparent}
         .hj-l .ag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--accent-dark);color:#fff;font-size:.7rem;font-weight:700;vertical-align:middle}
+        .env-l{display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}.env-l:first-child{border-top:0}
+        .env-l b{display:block;font-size:1.02rem}.env-l span{color:var(--muted);font-size:.9rem}.env-l .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+        .env-t{margin:16px 0 2px;font:700 .95rem var(--font-text);color:var(--accent-dark)}.env-m{padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
         /* botões de ação mais calmos: a cor fica no texto */
         .btn-small{background:#fbe8e6;color:#a82f25;font-family:var(--font-text)}
         .btn-small[style*="#5cb85c"],.btn-small[style*="#28a745"],.btn-small[style*="#25D366"],.btn-whatsapp{background:#e2f5e8!important;color:#17693a!important}
@@ -188,7 +191,7 @@
           .abas{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;border-radius:24px;box-shadow:0 1px 0 var(--line),0 18px 40px -10px color-mix(in srgb,var(--ink) 45%,transparent)}
           .abas button{flex-direction:column;gap:3px;height:52px;font-size:.66rem;border-radius:18px;padding:0;min-width:0}.abas .pil{height:52px;border-radius:18px}
           .hj-kpi{grid-template-columns:1fr 1fr;gap:10px}.hj-kpi .metric-card{padding:15px 16px}.hj-kpi .metric-card:nth-child(1){grid-column:auto}.hj-kpi .valor{font-size:1.5rem}
-          .hj-l{grid-template-columns:62px 1fr}.hj-l .ac{grid-column:2;justify-content:flex-start;margin-top:6px}
+          .hj-l{grid-template-columns:62px 1fr}.hj-l .ac{grid-column:2;justify-content:flex-start;margin-top:6px}.env-l{grid-template-columns:1fr}.env-l .ac{justify-content:flex-start}
           .admin-list-item{flex-direction:column;align-items:stretch}.admin-list-item>div{justify-content:flex-start}
           .ag-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.ag-dias button{border:0;border-radius:14px;padding:8px 0;background:#fbf9fa;color:var(--muted);font:600 .68rem var(--font-text);cursor:pointer;transition:background .25s,color .25s}.ag-dias b{display:block;font-size:1.02rem;color:var(--ink);transition:color .25s}.ag-dias button[aria-pressed=true],.ag-dias button[aria-pressed=true] b{background:var(--ink);color:#fff}
           table.tabela-admin.tabela-agenda-n{min-width:0;font-size:.86rem}.tabela-agenda-n thead,.dica-deslizar{display:none!important}.tabela-agenda-n td:first-child{width:64px}
@@ -253,6 +256,8 @@
             <div class="metric-card"><h4>Por confirmar</h4><div class="valor" id="hj-c">0</div></div>
         </div>
         <div class="agenda-admin-box" data-aba="hoje"><h3 class="sec-titulo" id="hj-t">Marcações de hoje</h3><div id="hj-lista"></div></div>
+        <div class="agenda-admin-box so-dona" data-aba="hoje" id="box-env" hidden><h3 class="sec-titulo" style="margin-bottom:4px">Para enviar hoje</h3>
+            <p style="font-size:.9rem;color:var(--muted);margin-bottom:8px">As mensagens já estão escritas. O WhatsApp abre com o texto e só segue quando carregar em enviar.</p><div id="env-lista"></div></div>
 
         <div class="linha-titulo so-dona" data-aba="contas">
             <h3 class="sec-titulo" style="margin:0"> Contas do mês</h3>
@@ -341,6 +346,7 @@
                         <input type="tel" id="manual-telemovel" placeholder="912345678">
                         <label>Nome</label>
                         <input type="text" id="manual-nome" placeholder="Ex: Maria Silva">
+                        <label style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;font-size:.85rem"><input type="checkbox" id="manual-aceita" style="width:18px;height:18px;margin:0;flex:none"> A cliente disse que quer receber convites por WhatsApp</label>
                     </div>
                     <div class="sub-box">
                         <h4>2. Escolher Serviço</h4>
@@ -485,6 +491,7 @@
         </footer>
     </div>
 
+<script src="lembretes.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 (function () {
@@ -519,7 +526,7 @@
     const chavePreco = n => encodeURIComponent(n).replace(/\./g, '%2E');
 
     // ---------- Estado ----------
-    let avalPub = {}, avalPend = {};
+    let avalPub = {}, avalPend = {}, contactosDB = {};
     let precosDB = {}, reservasDB = [], bloqueiosDB = [], bloqueiosMapa = {}, campanha = { texto: '', desconto: 0, servicoAlvo: 'Todos' };
     let gMensal = null, gSemanal = null, listaAInserir = [];
     let clientesRaw = [], reservasRaw = [], clientesProc = [], reservasProc = [];
@@ -594,7 +601,7 @@
         qRes.on('value', s => {
             const v = s.val() || {}; reservasDB = Object.keys(v).map(id => ({ id, ...v[id] }));
             reservasDB.sort((a, b) => ((a.dataExata || '') + a.hora).localeCompare((b.dataExata || '') + b.hora));
-            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa(); renderAvaliacoes(); renderHoje();
+            atualizarDashboard(); renderAgenda(); renderPendentesWA(); renderEquipa(); renderAvaliacoes(); renderHoje(); renderEnviar();
         });
         if (TEAM && PAPEL.admin) {
             db.ref('staff').on('value', s => { staffDB = s.val() || {}; renderEquipa(); });
@@ -614,8 +621,9 @@
         });
         db.ref('config/noticiasBarra').on('value', s => { $('admin-noticias-texto').value = s.val() || ''; });
         if (PAPEL.admin) {
-            db.ref('avaliacoes').on('value', s => { avalPub = s.val() || {}; renderAvaliacoes(); });
-            db.ref('avaliacoesPendentes').on('value', s => { avalPend = s.val() || {}; renderAvaliacoes(); });
+            db.ref('avaliacoes').on('value', s => { avalPub = s.val() || {}; renderAvaliacoes(); renderEnviar(); });
+            db.ref('contactos').on('value', s => { contactosDB = s.val() || {}; renderEnviar(); });
+            db.ref('avaliacoesPendentes').on('value', s => { avalPend = s.val() || {}; renderAvaliacoes(); renderEnviar(); });
         }
     }
 
@@ -683,7 +691,7 @@
         let msg = A.tpl(L.mensagens.confirmacaoVarias, { nome, loja: L.nome }) + '\n\n';
         listaAInserir.forEach(it => {
             const id = A.db.ref('reservas').push().key;
-            up['reservas/' + id] = { ...it, clienteNome: nome, clienteEmail: 'N/A', clienteTelemovel: tel, clienteNif: 'N/A', pagamento: 'Manual', status: 'ativo', dataRegisto: new Date().toISOString(), mensagemEnviada: false };
+            up['reservas/' + id] = { ...it, clienteNome: nome, clienteEmail: 'N/A', clienteTelemovel: tel, clienteNif: 'N/A', pagamento: 'Manual', status: 'ativo', dataRegisto: new Date().toISOString(), mensagemEnviada: false, ...($('manual-aceita').checked ? { aceitaConvites: true } : {}) };
             A.slotsDe(it).forEach(h => { if (oc[it.dataExata + '-' + h + (TEAM ? '|' + it.prof : '')]) conflitos.push(`${it.diaTextoVisual} ${h}`); else up[A.chaveOcup(it.dataExata, h, it.prof)] = id; });
             msg += ` *${it.diaTextoVisual}* às *${it.hora}* | ${it.servicoNome}${it.prof && TEAM ? ' com ' + nomeProf(it.prof) : ''}\n`;
         });
@@ -697,7 +705,7 @@
                 const u = {}; ids.forEach(id => u[`reservas/${id}/mensagemEnviada`] = true); A.db.ref().update(u);
             } else alert('Não é possível abrir o WhatsApp: o telemóvel não é válido.');
         }
-        listaAInserir = []; renderListaAInserir(); $('manual-nome').value = ''; $('manual-telemovel').value = '';
+        listaAInserir = []; renderListaAInserir(); $('manual-nome').value = ''; $('manual-telemovel').value = ''; $('manual-aceita').checked = false;
     };
 
     // ---------- WhatsApp pendentes ----------
@@ -780,7 +788,7 @@
         const d = e.target.dataset;
         if (d.pedirAval) {
             const r = reservasDB.find(x => x.id === d.pedirAval); if (!r) return;
-            const msg = `Olá ${(r.clienteNome || '').split(' ')[0]}! Obrigada pela visita à ${L.nome}. Se tiver um minuto, deixe a sua opinião sobre ${r.servicoNome}, ajuda imenso: ${linkAvaliar(r)}`;
+            const msg = msgAvaliar(r);
             window.open(`https://wa.me/${A.telInt(r.clienteTelemovel)}?text=${encodeURIComponent(msg)}`, '_blank');
             A.db.ref(`reservas/${r.id}/avaliacaoPedida`).set(true);
         } else if (d.aprovar) {
@@ -791,6 +799,29 @@
             const t = document.querySelector(`[data-resp-txt="${CSS.escape(d.responder)}"]`).value.trim();
             A.db.ref(`avaliacoes/${d.responder}/resposta`).set(t ? { texto: t, data: new Date().toISOString() } : null).then(() => alert(t ? 'Resposta publicada no site.' : 'Resposta retirada.'));
         } else if (d.ocultar && confirm('Retirar esta avaliação do site?')) A.db.ref('avaliacoes/' + d.ocultar).remove();
+    });
+    // ---------- Para enviar hoje: o painel escolhe, a dona envia ----------
+    const LB = window.LEMBRETES, OP = L.automacoes || {};
+    const msgAvaliar = r => LB.texto('avaliacao', { nome: r.clienteNome, servico: r.servicoNome }, { op: OP, loja: L.nome, link: OP.linkAvaliacao || linkAvaliar(r) });
+    const msgVoltar = x => LB.texto('voltar', x, { op: OP, loja: L.nome, link: siteBase() + 'marcar/' });
+    let envTudo = false, envDB = { voltar: [], avaliar: [] };
+    function renderEnviar() {
+        if (!PAPEL.admin) return;
+        envDB = LB.calcular(reservasDB, { contactos: contactosDB, feitas: { ...avalPub, ...avalPend }, hoje: A.iso(new Date()), op: OP, indicativo: L.indicativo });
+        const max = envTudo ? 99 : 4, linha = (x, t) => `<div class="env-l"><div><b>${esc(x.nome)}</b><span>${esc(x.servico)}, ${x.dias === 1 ? 'ontem' : 'há ' + x.dias + ' dias'}</span></div><div class="ac"><button class="btn-small" style="background:#25D366" data-env="${t}" data-tel="${x.tel}">Abrir no WhatsApp</button><button class="btn-small" style="background:#999" data-env="${t === 'voltar' ? 'nao' : 'saltar'}" data-tel="${x.tel}">${t === 'voltar' ? 'Não quer mensagens' : 'Saltar'}</button></div></div>`;
+        const grupo = (l, t, tit) => l.length ? `<p class="env-t">${tit}</p><div>${l.slice(0, max).map(x => linha(x, t)).join('')}</div>${l.length > max ? `<p class="env-m">E mais ${l.length - max}. <button class="btn-small" style="background:#999" data-env="tudo">Ver todas</button></p>` : ''}` : '';
+        $('env-lista').innerHTML = grupo(envDB.voltar, 'voltar', 'Já não vêm há algum tempo') + grupo(envDB.avaliar, 'avaliar', 'Pedir avaliação da visita');
+        $('box-env').hidden = !envDB.voltar.length && !envDB.avaliar.length;
+    }
+    $('env-lista').addEventListener('click', e => {
+        const b = e.target.closest('[data-env]'); if (!b) return; const t = b.dataset.env, tel = b.dataset.tel, hj = A.iso(new Date());
+        if (t === 'tudo') { envTudo = true; renderEnviar(); return; }
+        const c = A.db.ref('contactos/' + tel);
+        if (t === 'nao') { if (confirm('Esta cliente deixa de aparecer nas sugestões de mensagens. Continuar?')) c.update({ nao: true }); return; }
+        if (t === 'saltar') { c.update({ saltar: hj }); return; }
+        const x = envDB[t].find(y => y.tel === tel); if (!x) return; const r = reservasDB.find(y => y.id === x.id);
+        window.open(`https://wa.me/${tel}?text=${encodeURIComponent(t === 'voltar' ? msgVoltar(x) : msgAvaliar(r))}`, '_blank');
+        if (t === 'voltar') c.update({ convite: hj }); else A.db.ref(`reservas/${x.id}/avaliacaoPedida`).set(true);
     });
     // ---------- Link para a bio do Instagram ----------
     $('link-bio').value = siteBase() + 'marcar/';

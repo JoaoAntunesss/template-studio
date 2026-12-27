@@ -123,6 +123,14 @@ window.LOJA = {
     despedida: "Muito obrigada e até breve! "
   },
 
+  // ---------- Mensagens sugeridas no painel ("Para enviar hoje") ----------
+  // O painel escolhe as clientes sozinho; a dona só carrega no botão e envia pelo WhatsApp dela.
+  // Convite para voltar: só para quem aceitou na marcação. Textos com {nome} {loja} {link}.
+  automacoes: {
+    diasSemVir: 60,
+    linkAvaliacao: "" // link do Google para deixar avaliação (Perfil da Empresa > Pedir avaliações). Vazio = avaliação no próprio site
+  },
+
   // ---------- Serviços externos ----------
   // EmailJS (email de confirmação à cliente). Deixa "" para desligar.
   // A public key do EmailJS é pública por natureza: restringe o domínio no painel do EmailJS.

@@ -4,5 +4,9 @@
   "fuso": "Europe/Lisbon",
   "regiaoBD": "europe-west1",
   "resumoDiario": "19:30",
+  "automacoes": {
+    "diasSemVir": 60,
+    "linkAvaliacao": ""
+  },
   "equipa": {}
 }

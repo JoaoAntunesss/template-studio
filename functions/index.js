@@ -12,6 +12,7 @@ const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const nodemailer = require("nodemailer");
 const LOJA = require("./loja.json");
+const lembretes = require("./lembretes.js");
 
 admin.initializeApp();
 const TELEGRAM_TOKEN = defineSecret("TELEGRAM_TOKEN");
@@ -94,6 +95,12 @@ async function montarResumo() {
   const vis = (d) => d.split("-").reverse().join("/");
   let t = `*Resumo do Dia - ${LOJA.nome}*\n\n*Hoje (${vis(hoje)}):*\nServiços realizados: ${nHoje}\nFaturação estimada: ${eur(fat)}\n\n*Agenda de Amanhã (${vis(amanha)}):*\n`;
   t += listaAmanha.length ? listaAmanha.map((r) => ` ${r.hora} - ${r.clienteNome} (${r.servicoNome})${r.prof ? " · " + nomeProf(r.prof) : ""}`).join("\n") : "Sem marcações agendadas para amanhã.";
+  try {
+    const db = admin.database(), [rs, cs, av, ap] = await Promise.all(["reservas", "contactos", "avaliacoes", "avaliacoesPendentes"].map((p) => db.ref(p).once("value")));
+    const v = rs.val() || {}, m = lembretes.calcular(Object.keys(v).map((id) => ({ ...v[id], id })), { contactos: cs.val() || {}, feitas: { ...av.val(), ...ap.val() }, hoje, op: LOJA.automacoes, indicativo: LOJA.indicativo });
+    const l = [m.voltar.length && `${m.voltar.length} ${m.voltar.length === 1 ? "cliente que já não vem" : "clientes que já não vêm"} há algum tempo`, m.avaliar.length && `${m.avaliar.length} ${m.avaliar.length === 1 ? "pedido" : "pedidos"} de avaliação`].filter(Boolean);
+    if (l.length) t += `\n\nMensagens prontas a enviar no painel: ${l.join(" e ")}.`;
+  } catch (e) { console.error("lembretes", e.message); }
   t += `\n\nBom descanso!`;
   return t;
 }

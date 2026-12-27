@@ -125,7 +125,7 @@
 
   // ---- Imitação mínima da Realtime Database (só para demonstração) ----
   function demoDB() {
-    const KEY = 'demo-db-v3-' + L.id;
+    const KEY = 'demo-db-v4-' + L.id;
     let tree = null;
     try { tree = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!tree) tree = semente();
@@ -208,9 +208,14 @@
         sl.forEach(x => { const o = (ocupacao[di] = ocupacao[di] || {}); if (pid) (o[pid] = o[pid] || {})[x] = id; else o[x] = id; });
       }
     }
+    // Clientes que já não vêm há algum tempo (para o quadro "Para enviar hoje")
+    [['Sara Monteiro', 64], ['Vera Rocha', 78], ['Luísa Prata', 93], ['Diana Reis', aberto(new Date(hoje.getTime() - 12 * 36e5), HORAS[2]) ? 1 : 2]].forEach(([nome, dd], k) => {
+      const d = new Date(hoje); d.setDate(d.getDate() - dd); const s = L.servicos[k * 4 % L.servicos.length], di = iso(d), pid = MODO_EQUIPA ? (EQUIPA.find(p => fazServico(p, s.nome)) || EQUIPA[0]).id : null;
+      reservas['demoV' + k] = { hora: HORAS[2], blocos: blocosDe(s), dataExata: di, diaTextoVisual: visual(di), hIndex: 2, servicoNome: s.nome, preco: s.preco, clienteNome: nome, clienteTelemovel: '9100000' + (40 + k), clienteEmail: 'N/A', clienteNif: 'Consumidor Final', pagamento: L.pagamentos[0], estadoPagamento: 'Já Pago', status: 'ativo', dataRegisto: d.toISOString(), mensagemEnviada: true, aceitaConvites: true, ...(pid ? { prof: pid } : {}) };
+    });
     // Avaliações de exemplo, ligadas a marcações já feitas
     const textos = ['Adorei o resultado, ficou exatamente como pedi. Volto de certeza!', 'Muito cuidadosa e simpática. O espaço é lindo e super limpo.', 'Marcar pelo site foi rapidíssimo e não houve atrasos nenhuns.', 'Trabalho impecável, duraram imenso tempo.', 'Atendimento cinco estrelas, recomendo a todas as amigas.'];
-    const passadas = Object.keys(reservas).filter(id => reservas[id].dataExata < iso(hoje) && reservas[id].status === 'ativo');
+    const passadas = Object.keys(reservas).filter(id => reservas[id].dataExata < iso(hoje) && reservas[id].status === 'ativo' && !id.startsWith('demoV'));
     const avaliacoes = {}, avaliacoesPendentes = {};
     passadas.slice(-7).forEach((id, k) => {
       const r = reservas[id], a = { nome: r.clienteNome, nota: k === 2 ? 4 : 5, texto: textos[k % textos.length], servico: r.servicoNome, data: new Date(isoParaData(r.dataExata).getTime() + 20 * 36e5).toISOString() };

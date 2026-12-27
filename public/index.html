@@ -510,7 +510,7 @@ footer a{text-decoration:none}
     <div class="field"><label for="clienteEmail">Email <span style="font-weight:400;color:var(--muted)">(opcional)</span></label><input id="clienteEmail" type="email" maxlength="120" autocomplete="email" placeholder="para receber a confirmação"></div>
     <div class="field" id="f-nif"><label for="clienteNif">NIF <span style="font-weight:400;color:var(--muted)">(opcional, para fatura)</span></label><input id="clienteNif" maxlength="12" inputmode="numeric"></div>
     <div class="field"><span style="display:block;font-size:.85rem;font-weight:700;margin-bottom:5px">Pagamento no dia</span><div class="pays" id="pays"></div></div>
-    <div class="field consent"><label><input type="checkbox" id="rgpd"> Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</label></div>
+    <div class="field consent"><label><input type="checkbox" id="rgpd"> Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</label><label style="margin-top:10px"><input type="checkbox" id="aceita"> Quero receber convites do salão por WhatsApp (opcional).</label></div>
     <p class="err" id="bk-err" role="alert"></p>
     <div class="row"><button class="btn btn-soft" data-fechar="bookingModal">Voltar</button><button class="btn btn-main" id="btnConfirmar">Confirmar marcação</button></div>
   </div>
@@ -872,7 +872,7 @@ footer a{text-decoration:none}
     up['reservas/' + id] = {
       dataExata: cel.dIso, diaTextoVisual: A.visual(cel.dIso), hora: cel.hora, hIndex: i, blocos, servicoNome: s.nome, preco,
       clienteNome: nome, clienteEmail: email || 'N/A', clienteTelemovel: tel, clienteNif: nif, pagamento,
-      estadoPagamento: 'A Pagar no Dia', status: 'ativo', dataRegisto: new Date().toISOString(), mensagemEnviada: false
+      estadoPagamento: 'A Pagar no Dia', status: 'ativo', dataRegisto: new Date().toISOString(), mensagemEnviada: false, aceitaConvites: $('aceita').checked
     };
     if (cel.pid) up['reservas/' + id].prof = cel.pid;
     // Escrita atómica: se outra pessoa marcou o mesmo horário entretanto, as regras recusam tudo.
@@ -884,7 +884,7 @@ footer a{text-decoration:none}
     $('bookingModal').classList.remove('on');
     $('successInfo').textContent = `${s.nome}${cel.pid ? ' com ' + A.prof(cel.pid).nome : ''}, ${d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' })} às ${cel.hora}. Até breve!`;
     $('btnGoogleCalendar').href = linkCalendar(s.nome, cel.dIso, cel.hora, blocos);
-    ['clienteNome', 'clienteTelemovel', 'clienteEmail', 'clienteNif'].forEach(x => $(x).value = ''); $('rgpd').checked = false;
+    ['clienteNome', 'clienteTelemovel', 'clienteEmail', 'clienteNif'].forEach(x => $(x).value = ''); $('rgpd').checked = $('aceita').checked = false;
     abrir('successModal'); confetti();
   };
 
